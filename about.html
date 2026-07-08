@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="about.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+const designedThings = [
+{ era: 'c. 1998', kind: 'Print', title: '35mm presentation slides', text: 'Hand-built decks for Enron executives, back when "deck" meant a tray of glass-mounted slides.' },
+{ era: 'c. 1999', kind: 'Field doc', title: 'Oil rig manuals', text: 'Laid out complex technical materials for riggers out on the Texas oil fields, designed for grease-stained hands and bad lighting.' },
+{ era: 'c. 2001', kind: 'Multimedia', title: '"Interactive CD-ROMs"', text: 'Built in Macromedia Director and shipped on disc to oil & gas clients — when "interactive" was a glorified menu screen' },
+{ era: 'c. 2003', kind: 'Web', title: 'Dreamweaver-era websites', text: 'Sliced PSDs, table layouts, and a Flash splash you definitely couldn\u2019t skip. Before CSS was a given.' },
+{ era: 'c. 2000 – Ongoing', kind: 'Letterpress', title: 'Hand-set letterpress', text: 'Movable type pulled by hand on a 1950s Kelsey Excelsior Press. Slow on purpose.' },
+{ era: 'c. 2015 – Ongoing', kind: 'Enterprise', title: 'Enterprise software', text: 'Focused on the user and developed tools to make their world easier' }];
+
+
+
+function App() {
+  return (
+    <div>
+      <Nav active="about" />
+
+      <section className="ab-hero">
+        <div className="ab-hero-inner">
+          <div className="ab-hero-text">
+            <span className="eyebrow" style={{ color: 'var(--primary)' }}>About</span>
+            <h1>A multifaceted designer with a career spanning <em>25+ years</em>, adapting to and leveraging numerous technological shifts.</h1>
+          </div>
+          <div className="ab-hero-photo">
+            <img src="about-images/headshot.jpg" alt="Rose Newton" />
+          </div>
+        </div>
+      </section>
+
+      <section className="ab-section ab-section-cream">
+        <div className="ab-section-inner">
+          <h2 className="ab-section-h">I've watched the tools change over  the years. Here are a few of the odder things I've designed along the way.</h2>
+          <ol className="ab-timeline">
+            {designedThings.map((d, i) =>
+            <li className="ab-tl-item" key={i}>
+                <div className="ab-tl-marker"><span className="ab-tl-dot"></span></div>
+                <div className="ab-tl-body">
+                  <div className="ab-tl-meta">
+                    <span className="ab-tl-era">{d.era}</span>
+                  </div>
+                  <h3 className="ab-tl-title">{d.title}</h3>
+                  <p className="ab-tl-text">{d.text}</p>
+                </div>
+              </li>
+            )}
+          </ol>
+          <h3 className="ab-designed-coda">… and now another shift in technology, <em>agentic experiences.</em></h3>
+        </div>
+      </section>
+
+      <section className="ab-section">
+        <div className="ab-section-inner">
+          <h2 className="ab-section-h">I've led and managed design teams.</h2>
+          <p className="ab-section-lede">From IBM through to today — building practices, hiring, mentoring, and shipping with teams of designers across enterprise, cloud, and AI.</p>
+          <div className="ab-photo-grid ab-photo-grid-3">
+            <figure><img src="about-images/team-ibm.jpg" alt="IBM design team" /></figure>
+            <figure><img src="about-images/team-2.png" alt="Team workshop" /></figure>
+            <figure><img src="about-images/team-3.png" alt="Team gathering" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="ab-section ab-section-tint">
+        <div className="ab-section-inner">
+          <h2 className="ab-section-h">I've spent <em>14 years</em> as a design educator.</h2>
+          <p className="ab-section-lede">Was a design professor for many years where I specialized in typography. I continue teaching others through design workshops, portfolio reviews, and other design volunteer opportunities — passing the craft along is part of the job.</p>
+          <div className="ab-photo-grid ab-photo-grid-3">
+            <figure><img src="about-images/edu-aiga.jpg" alt="AIGA Portfolio Festival" /></figure>
+            <figure><img src="about-images/edu-careecamp.jpg" alt="Career camp" /></figure>
+            <figure><img src="about-images/edu-3.jpg" alt="Teaching" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="ab-section">
+        <div className="ab-section-inner">
+          <h2 className="ab-section-h">I'm a wife, a mom, an avid football fan, a skater, and a part-time semi-pro bass angler.</h2>
+          <div className="ab-photo-grid ab-photo-grid-3 ab-photo-grid-portrait">
+            <figure><img src="about-images/life-1.jpg" alt="" /></figure>
+            <figure><img src="about-images/life-2.jpg" alt="" /></figure>
+            <figure><img src="about-images/life-3.jpg" alt="" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

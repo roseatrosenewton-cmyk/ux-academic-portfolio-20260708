@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Garage — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+const { useState, useEffect, useRef } = React;
+
+function useInView(threshold = 0.35) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {if (e.isIntersecting) setInView(true);});
+    }, { threshold });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, inView];
+}
+
+function RiseUpMetric({ children, delay = 400 }) {
+  const [ref, inView] = useInView();
+  return (
+    <div ref={ref} className="cs-result-n" style={{ overflow: 'hidden', display: 'block', paddingBottom: 4 }}>
+      <span style={{ display: 'inline-block', transform: inView ? 'translateY(0)' : 'translateY(110%)', opacity: inView ? 1 : 0, transition: `transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 700ms ease ${delay}ms` }}>{children}</span>
+    </div>);
+}
+
+const SECTIONS = [
+{ id: 'overview', label: 'Overview' },
+{ id: 'opportunity', label: 'Opportunity' },
+{ id: 'solution', label: 'The Solution' },
+{ id: 'impact', label: 'Impact' },
+{ id: 'reflections', label: 'Lessons Learned' }];
+
+
+function SectionNav() {
+  const [active, setActive] = useState('overview');
+  useEffect(() => {
+    const onScroll = () => {
+      let cur = 'overview';
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top < 200) cur = s.id;
+      }
+      setActive(cur);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div className="cs-section-nav">
+      <div className="cs-section-nav-inner">
+        {SECTIONS.map((s) =>
+        <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'active' : ''}>{s.label}</a>
+        )}
+      </div>
+    </div>);
+}
+
+function App() {
+  return (
+    <div>
+      <Nav active="case-studies" />
+
+      <section className="cs-hero">
+        <div className="cs-hero-inner">
+          <a className="cs-hero-back" href="index.html">← All case studies</a>
+          <h1>Marketing Garage.</h1>
+          <p className="cs-hero-sub">Leading the design team building Google's unified hub for marketing operations — from brief intake to launch approvals.</p>
+          <div className="cs-hero-meta">
+            <div>Year<strong>2023 — 2024</strong></div>
+            <div>Role<strong>Senior Design Manager</strong></div>
+            <div>Engagement<strong>Cross-functional design leadership</strong></div>
+            <div>Outcome<strong>One hub replacing a sprawl of tools and spreadsheets</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ background: 'var(--brand-navy)', padding: '0 40px 80px' }}>
+        <div style={{ maxWidth: 888, margin: '0 auto', borderRadius: 12, overflow: 'hidden', boxShadow: 'var(--shadow-3)', border: '1px solid rgba(255,255,255,0.08)', background: '#fff' }}>
+          <img src="marketing-project-phases.gif" alt="Marketing Garage — My Projects dashboard with project cards across regions and teams" style={{ width: '100%', display: 'block' }} />
+        </div>
+      </div>
+
+      <SectionNav />
+
+      <article className="cs-body" style={{ fontWeight: 500 }}>
+
+        <section id="overview" className="cs-block">
+          <span className="eyebrow">Overview</span>
+          <h2>One hub for the marketing team.</h2>
+
+          <div style={{ background: 'var(--card-tint-peach)', borderRadius: 12, padding: '28px 32px', margin: '24px 0 32px', display: 'grid', gridTemplateColumns: '180px 1fr', gap: 32, alignItems: 'start' }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 6 }}>My Role</div>
+              <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.2px', color: 'var(--ink)', lineHeight: 1.3 }}>Senior Design Manager</div>
+              <div style={{ fontSize: 13, color: 'var(--charcoal)', marginTop: 4 }}>Google · Marketing Garage</div>
+            </div>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--ink)' }}>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Led the design team responsible for Marketing Garage — Google's internal hub for marketing project intake, briefs, requests, and approvals.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Set the design direction and guided the team as they shaped intake, lifecycle, and approvals into one coherent platform.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Partnered with PM, Engineering, and Marketing Ops leadership to align on scope, priorities, and the bar for shipped work.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Coached and grew the design team — building craft, critique culture, and a shared point of view across product surfaces.</span></li>
+            </ul>
+          </div>
+          <p>Marketing Garage replaced a fragmented landscape of docs, intake forms, and approval threads with a single, structured hub. I directed the team's work across project creation, brief extraction, lifecycle tracking, and the approval workflows the marketing org runs on every week — keeping each surface aligned to a single coherent platform.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 32 }}>
+            <div style={{ background: 'var(--card-tint-sky)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0a4f8a' }}>INTAKE</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Brief in, project out.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Directed the team toward an extraction flow that parses an uploaded marketing brief into structured project metadata.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-mint)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0f5d2c' }}>LIFECYCLE</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Phases everyone shares.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>A consistent project model — region, team, lead, collaborators, status — across every campaign card.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-lavender)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--brand-purple-800)' }}>APPROVALS</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>One queue, many rituals.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Brief approvals, supplier exceptions, and media requests consolidated into a single approval surface.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="opportunity" className="cs-block">
+          <span className="eyebrow">Opportunity</span>
+          <h2>How might we give Google's marketers one place to start, run, and approve their work?</h2>
+          <p>Marketing teams across Google were stitching their work together across docs, sheets, intake forms, ticket queues, and approval threads. Each tool was useful in isolation; together they made it nearly impossible to see a project end-to-end. Leads spent more time chasing status than running campaigns.</p>
+          <p>I framed the opportunity for the team and worked with PM and Marketing Ops leadership to define the bar: collapse the chain of tools into a single hub where a project is born from its brief, moves through phases everyone can see, and reaches approval without leaving the system.</p>
+        </section>
+
+        <section id="solution" className="cs-block">
+          <span className="eyebrow">The Solution</span>
+          <h2>A platform built around the marketing project.</h2>
+          <p>I guided the team to anchor the platform on one durable object — the project — with three flows wrapping it: intake (brief extraction), lifecycle (phases &amp; cards), and governance (approvals). My role was to set the direction, review the work in critique, and align the surfaces with PM and Eng leadership before each stage shipped.</p>
+
+          <div className="cs-figure" style={{ marginTop: 48 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff' }}>
+              <img src="marketing-brief-extraction.gif" alt="Marketing Garage — Create new project flow with brief extraction" style={{ width: '100%', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Brief extraction, designed by the team — uploading a marketing brief auto-populates the project's name, region, team, and key dates, eliminating duplicate data entry.</div>
+          </div>
+
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff' }}>
+              <img src="marketing-project-phases.gif" alt="Marketing Garage — My Projects dashboard with project cards across regions and teams" style={{ width: '100%', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">My Projects — the team rendered every campaign as a consistent card showing region, team, lead, collaborators, and status. Filters along the top let leads slice the portfolio fast.</div>
+          </div>
+
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff' }}>
+              <img src="marketing-approvals.gif" alt="Marketing Garage — Approvals queue with project tiles" style={{ width: '100%', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Approvals — the team consolidated Marketing Brief approvals, supplier exceptions, and media requests into a single queue. Approvers see project context without bouncing between tools.</div>
+          </div>
+        </section>
+
+        <section id="impact" className="cs-block">
+          <span className="eyebrow">Impact</span>
+          <h2>From sprawl to system.</h2>
+          <p>Under the team's leadership, Marketing Garage gave Google's marketers one canonical place to start a project, see its status, and move it through approval — eliminating the daily tax of stitching tools together.</p>
+
+          <div className="cs-results-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Intake</div>
+              <RiseUpMetric>Auto-populated</RiseUpMetric>
+              <div className="cs-result-l">Brief extraction removed duplicate data entry between the brief doc and the project record.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Visibility</div>
+              <RiseUpMetric delay={550}>One portfolio</RiseUpMetric>
+              <div className="cs-result-l">Leads can see every project across regions and teams without chasing status in chat.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Governance</div>
+              <RiseUpMetric delay={700}>Single queue</RiseUpMetric>
+              <div className="cs-result-l">Brief, supplier, and media approvals consolidated into one surface for approvers.</div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+
+      <section id="reflections" style={{ background: 'var(--brand-navy)', color: '#fff', padding: '88px 40px 96px', marginTop: 0 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+
+          <span className="eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Lessons Learned</span>
+          <h2 style={{ color: '#fff', maxWidth: 820, fontSize: 44, fontWeight: 600, letterSpacing: '-0.8px', lineHeight: 1.1, margin: '12px 0 20px' }}>Leading a team through complexity.</h2>
+          <p style={{ color: 'rgba(255,255,255,0.78)', fontSize: 18, lineHeight: 1.55, maxWidth: 760, margin: 0 }}>Marketing Garage was a study in collapsing complexity — guiding the team to take a sprawl of tools, conventions, and rituals and give them one shared home without flattening the things that made each ritual valuable.</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 56 }}>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>01 — Object</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Find the durable object.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Pushing the team to anchor the platform on "the project" — not the brief, not the request — was the directional call that let every other surface compose cleanly.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>02 — Intake</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Meet people at the doc.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Marketers were never going to abandon the brief doc. I steered the team toward extracting structured data from it — respecting the existing ritual instead of replacing it.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>03 — Approvals</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Consolidate the queue.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Approvers' time is the most expensive resource in the system. Directing the team to land on one queue, with project context attached, paid back immediately.</div>
+            </div>
+          </div>
+
+          <a className="cs-next" href="P5-Agentic.html" style={{ marginTop: 56, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff' }}>
+            <div>
+              <div className="cs-next-eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Next case study</div>
+              <h3 style={{ color: '#fff' }}>Orchestrating Autonomy →</h3>
+            </div>
+            <div className="cs-next-arrow" style={{ color: '#fff' }}>→</div>
+          </a>
+
+        </div>
+      </section>
+
+      <Footer />
+    </div>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

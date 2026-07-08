@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rose Newton — Product Design Strategist & Manager</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+
+
+
+
+
+
+const { useState, useMemo } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "heroVariant": "navy",
+  "showStats": true,
+  "density": "comfortable",
+  "accent": "#5645d4"
+} /*EDITMODE-END*/;
+
+const CASE_STUDIES = [
+{
+  id: 'agentic',
+  title: 'Orchestrating Autonomy — transforming Google’s internal marketing ecosystem through Agentic AI.',
+  summary: 'Led the design vision for AI strategy and governance across Google’s internal marketing platforms. Defined the Model Spec — a service design framework for agentic orchestration with built-in human-in-the-loop checkpoints — shifting the platform from a collection of utilities to an intelligence layer.',
+  tags: ['AI', 'Service Design', 'Governance'],
+  role: 'Staff UX IC · Design Leader & Strategist',
+  year: '2024 — 2026',
+  tint: 'mint',
+  span: 'span-4',
+  href: 'P5-Agentic.html',
+  thumb: 'agentic'
+},
+{
+  id: 'marketing-garage',
+  title: 'Marketing Garage — one hub for Google’s marketing operations.',
+  summary: 'Led the design team building Google’s internal hub for marketing project intake, briefs, and approvals. Directed the team toward a brief-extraction flow that auto-populates project metadata, and a single approval queue consolidating Marketing Brief approvals, supplier exceptions, and media requests.',
+  tags: ['Platform', 'Workflow', 'Approvals'],
+  role: 'Senior Design Manager',
+  year: '2023 — 2026',
+  tint: 'sky',
+  span: 'span-4',
+  href: 'P6-MarketingGarage.html',
+  thumb: 'marketing-garage'
+},
+{
+  id: 'ibm-cloud-platform',
+  title: 'IBM Cloud Platform — an open cloud, set to one standard',
+  summary: 'Led design for the largest enhancement to the IBM Cloud Public Catalog since inception. Promo code creation dropped from 25 to under 5 minutes; filter usage jumped 300% post Cloud Paks release.',
+  tags: ['Cloud', 'Platform', 'Strategy'],
+  role: 'Senior Design Manager · IBM Cloud Platform',
+  year: '2018 — 2020',
+  tint: 'sky',
+  span: 'span-4',
+  href: 'P1-ibmcloudplatform.html',
+  thumb: 'ibm-cloud'
+},
+{
+  id: 'siq4l',
+  title: 'IBM StoredIQ for Legal — From legal liability to confident action.',
+  summary: 'Led the redesign of IBM\u2019s flagship e-discovery platform for the paralegals who run high-stakes legal holds. Field research at three Fortune 500 customers, paper-prototype validation, and a matter-centric IA that replaced the legacy Atlas UI as the default for new deployments.',
+  tags: ['Legal', 'SaaS', 'Migration'],
+  role: 'Senior Design Team Lead & Manager',
+  year: '2015 – 2016',
+  tint: 'peach',
+  span: 'span-4',
+  href: 'P4-SIQ4L.html',
+  thumb: 'newcastle'
+},
+{
+  id: 'galaxybox',
+  title: 'IBM+Box — holding the line through a partnership pivot',
+  summary: 'When IBM\u2019s landmark partnership with Box rewrote the brief mid-flight, I led the team through a deliberate pivot \u2014 carrying our persona research, workflow logic, and task vocabulary into a joint design effort. The collaboration shipped as Box Relay at BoxWorks 2016.',
+  tags: ['Workflow', 'Partnership', 'Strategy'],
+  role: 'Senior Design Team Lead & Manager',
+  year: '2015',
+  tint: 'lavender',
+  span: 'span-4',
+  href: 'P2-GalaxyBox.html',
+  thumb: 'galaxybox'
+},
+{
+  id: 'navigator',
+  title: 'IBM Navigator — Bringing enterprise content management to your pocket.',
+  summary: 'Led the design of IBM Navigator Mobile, the next-generation iPhone, iPad, and Android client for IBM\u2019s enterprise content management platform. Cross-platform parity, real-time document sync, and Zero Trust security \u2014 shipped to both the App Store and Google Play.',
+  tags: ['Mobile', 'Content', 'Sync'],
+  role: 'Senior Design Team Lead & Manager',
+  year: '2015',
+  tint: 'mint',
+  span: 'span-4',
+  href: 'P3-Navigator.html',
+  thumb: 'navigator'
+}];
+
+
+const ALL_TAGS = Array.from(new Set(CASE_STUDIES.flatMap((c) => c.tags)));
+
+function Thumb({ kind }) {
+  if (kind === 'board') {
+    return (
+      <div className="cs-thumb"><div className="mini-board">
+        {['Discovery', 'In design', 'Shipped'].map((t, i) =>
+          <div key={i} className="mini-board-col">
+            <strong>{t}</strong>
+            <div className="mini-pill" style={{ background: ['var(--card-tint-lavender)', 'var(--card-tint-mint)', 'var(--card-tint-peach)'][i], color: ['#391c57', '#0f5d2c', '#793400'][i] }}>{['UX', 'ENG', 'PM'][i]}</div>
+            <div className="mini-board-card">Account model · v2 spec</div>
+            <div className="mini-board-card">Migration plan</div>
+            {i === 1 && <div className="mini-board-card">Empty states</div>}
+          </div>
+          )}
+      </div></div>);
+
+  }
+  if (kind === 'chart') {
+    return (
+      <div className="cs-thumb"><div className="mini-chart">
+        <div className="mini-chart-h">Time-to-answer (sec)</div>
+        {[
+          { l: 'Before', w: 92, c: '#bbb8b1', n: '3:42' },
+          { l: 'Pilot', w: 58, c: '#7b3ff2', n: '1:54' },
+          { l: 'GA', w: 22, c: '#5645d4', n: '0:48' }].
+          map((r, i) =>
+          <div key={i} className="mini-chart-row">
+            <span style={{ width: 40, color: 'var(--charcoal)' }}>{r.l}</span>
+            <span className="mini-chart-bar"><i style={{ width: r.w + '%', background: r.c }} /></span>
+            <span className="mini-chart-num">{r.n}</span>
+          </div>
+          )}
+      </div></div>);
+
+  }
+  if (kind === 'doc') {
+    return (
+      <div className="cs-thumb"><div className="mini-doc">
+        <h6>Pricing brief · v3</h6>
+        <div className="mini-doc-line w90"></div>
+        <div className="mini-doc-line w80"></div>
+        <div className="mini-doc-line w65"></div>
+        <div className="mini-doc-block">▸ ARPU model · 4 tiers → 7</div>
+        <div className="mini-doc-line w45" style={{ marginTop: 8 }}></div>
+      </div></div>);
+
+  }
+  if (kind === 'flow') {
+    return (
+      <div className="cs-thumb"><div className="mini-flow">
+        <div className="mini-flow-step"><span className="num">1</span>Ticket arrives</div>
+        <div className="mini-flow-arrow">↓</div>
+        <div className="mini-flow-step"><span className="num">2</span>AI drafts reply in agent voice</div>
+        <div className="mini-flow-arrow">↓</div>
+        <div className="mini-flow-step"><span className="num">3</span>Agent edits & sends</div>
+      </div></div>);
+
+  }
+  if (kind === 'mobile') {
+    return (
+      <div className="cs-thumb" style={{ display: 'flex', justifyContent: 'center' }}><div className="mini-mobile">
+        <div className="mini-mobile-bar"></div>
+        <div className="mini-mobile-card">First task · Connect bank</div>
+        <div className="mini-mobile-card b">Set goal</div>
+        <div className="mini-mobile-card c">Invite teammate</div>
+      </div></div>);
+
+  }
+  if (kind === 'galaxybox') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, overflow: 'hidden' }}>
+        <img src="galaxybox-hero.jpg" alt="Box + IBM workflow" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', objectPosition: 'center 28%' }} />
+      </div>);
+  }
+  if (kind === 'newcastle') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
+        <img src="assets/siq4l-dashboard.jpg" alt="IBM Newcastle matter dashboard" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 38%', display: 'block' }} />
+      </div>);
+  }
+  if (kind === 'placeholder') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--card-tint-peach)' }}>
+        <div style={{ textAlign: 'center', color: '#793400', fontSize: 13, fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 48, fontWeight: 300, lineHeight: 1, marginBottom: 8, letterSpacing: '-2px' }}>+</div>
+          Project thumbnail
+        </div>
+      </div>);
+  }
+  if (kind === 'navigator') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflow: 'hidden', background: '#fff' }}>
+        <img src="assets/navigator-appstore.png" alt="IBM Navigator Mobile listing on the Apple App Store" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 32%', display: 'block' }} />
+      </div>);
+  }
+  if (kind === 'marketing-garage') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
+        <img src="marketing-project-phases.gif" alt="Marketing Garage — My Projects dashboard" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }} />
+      </div>);
+  }
+  if (kind === 'agentic') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
+        <img src="agentic-journey.png" alt="The Human + Agentic Journey" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%', display: 'block' }} />
+      </div>);
+  }
+  if (kind === 'ibm-cloud') {
+    return (
+      <div className="cs-thumb" style={{ padding: 0, overflow: 'hidden' }}>
+        <img src="ibm-cloud-hero.jpg" alt="IBM Cloud Dashboard" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 32%', display: 'block' }} />
+      </div>);
+  }
+  if (kind === 'gif') {
+    return (
+      <div className="cs-thumb" style={{ padding: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <img src="assets/managing-promotions.gif" alt="Managing Promotions UI" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', borderRadius: 6, boxShadow: 'var(--shadow-1)' }} />
+      </div>);
+  }
+  if (kind === 'results') {
+    return (
+      <div className="cs-thumb"><div className="mini-results">
+        {[
+          { n: '6→24', l: 'designers' },
+          { n: '4', l: 'product areas' },
+          { n: '92%', l: 'retention' }].
+          map((r, i) =>
+          <div key={i} className="mini-results-row">
+            <span className="mini-results-n">{r.n}</span>
+            <span className="mini-results-l">{r.l}</span>
+          </div>
+          )}
+      </div></div>);
+
+  }
+  return <div className="cs-thumb"></div>;
+}
+
+function CaseCard({ c }) {
+  return (
+    <a className={`cs-card tint-${c.tint} ${c.span}`} href={c.href || '#'}>
+      <Thumb kind={c.thumb} />
+      <div className="cs-meta">
+        <span>{c.year}</span><span className="cs-meta-dot"></span>
+        <span>{c.role}</span>
+      </div>
+      <h3>{c.title}</h3>
+      <p>{c.summary}</p>
+      <div className="cs-tags">{c.tags.map((t) => <span key={t} className="cs-tag">{t}</span>)}</div>
+    </a>);
+
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [filter, setFilter] = useState('All');
+
+  const filtered = useMemo(() =>
+  filter === 'All' ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.tags.includes(filter)),
+  [filter]);
+
+  React.useEffect(() => {
+    document.documentElement.style.setProperty('--primary', t.accent);
+  }, [t.accent]);
+
+  return (
+    <div>
+      <Nav active="case-studies" />
+
+      <section className="hero" style={{ background: t.heroVariant === 'lavender' ? 'var(--card-tint-lavender)' : t.heroVariant === 'cream' ? 'var(--card-tint-cream)' : 'var(--brand-navy)', color: t.heroVariant === 'navy' ? 'var(--on-dark)' : 'var(--ink)' }}>
+        <div className="hero-inner">
+          <div className="hero-eyebrow" style={{ color: t.heroVariant === 'navy' ? 'var(--brand-purple-300)' : 'var(--primary)' }}>Product Design Strategist & Manager</div>
+          <h1 style={{ color: t.heroVariant === 'navy' ? 'var(--on-dark)' : 'var(--ink)' }}>
+            Howdy!<br />
+            <em style={{ color: t.heroVariant === 'navy' ? 'var(--brand-purple-300)' : 'var(--primary)' }}>I'm Rose</em>
+          </h1>
+          <p className="hero-sub" style={{ color: t.heroVariant === 'navy' ? 'var(--on-dark-muted)' : 'var(--slate)' }}>Design leader with over 25+ years of design experience.
+Currently, specializing in transforming complex technical challenges into intuitive, human-centered experiences. 
+          </p>
+          <div className="hero-meta" style={{ borderColor: t.heroVariant === 'navy' ? 'rgba(255,255,255,0.1)' : 'var(--hairline)' }}>
+            <div>Previously<strong>Google • IBM • Blackboard</strong></div>
+            <div>Based in<strong>Austin, TX</strong></div>
+            <div>Open to<strong>Director-level roles</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div className="page">
+        <div style={{ height: 64 }}></div>
+
+        <div className="cs-grid">
+          {filtered.map((c) => <CaseCard key={c.id} c={c} />)}
+          {filtered.length === 0 &&
+          <div style={{ gridColumn: 'span 6', padding: '80px', textAlign: 'center', color: 'var(--slate)' }}>No case studies match this filter yet.</div>
+          }
+        </div>
+      </div>
+
+      {t.showStats &&
+      <section className="stats-band">
+          <div className="stats-inner">
+            <div className="stats-h">
+              <h2>The work, in numbers.</h2>
+              <p>A rolling tally across the past four years of shipped product.</p>
+            </div>
+            <div className="stats-grid">
+              <div><div className="stat-n">2 → 1</div><div className="stat-l">historically siloed personas — the legal professional and the technical data collector — unified into one shared workflow in IBM StoredIQ for Legal</div></div>
+              <div><div className="stat-n">1 hybrid team</div><div className="stat-l">IBM &amp; Box product owners, developers, and designers running as a single team across two partner orgs</div></div>
+              <div><div className="stat-n">250+</div><div className="stat-l">platform services standardized under one IBM Cloud catalog shell</div></div>
+              <div><div className="stat-n">6</div><div className="stat-l">case studies spanning enterprise cloud, mobile content, legal SaaS, agentic AI, and Google's internal marketing platforms</div></div>
+              <div><div className="stat-n">2 launches</div><div className="stat-l">IBM StoredIQ for Legal on-prem flagship and IBM eDiscovery on the Cloud shipped in parallel — same product DNA, modern delivery model</div></div>
+              <div><div className="stat-n">25+ yrs</div><div className="stat-l">as a designer & leading product teams across enterprise SaaS, mobile, and AI platforms</div></div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <Footer />
+
+      <TweaksPanel title="Portfolio tweaks">
+        <TweakSection title="Hero">
+          <TweakRadio label="Background" value={t.heroVariant} options={[
+          { value: 'navy', label: 'Navy' },
+          { value: 'lavender', label: 'Lavender' },
+          { value: 'cream', label: 'Cream' }]
+          } onChange={(v) => setTweak('heroVariant', v)} />
+          <TweakColor label="Accent" value={t.accent} options={['#5645d4', '#dd5b00', '#1aae39', '#0075de']} onChange={(v) => setTweak('accent', v)} />
+        </TweakSection>
+        <TweakSection title="Layout">
+          <TweakToggle label="Show stats band" value={t.showStats} onChange={(v) => setTweak('showStats', v)} />
+        </TweakSection>
+      </TweaksPanel>
+    </div>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

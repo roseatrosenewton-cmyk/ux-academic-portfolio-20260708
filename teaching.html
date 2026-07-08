@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching &amp; Curriculum — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<style>
+.lp-piece { cursor: pointer; transition: transform 200ms ease, box-shadow 200ms ease; position: relative; }
+.lp-piece:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.lp-piece.expanded {
+  grid-column: 1 / -1 !important;
+  min-height: 0 !important;
+  cursor: default;
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+}
+.lp-piece.expanded:hover { transform: none; box-shadow: var(--shadow-2); }
+.lp-piece.expanded .lp-piece-art { min-height: 480px; }
+.lp-piece.expanded .lp-piece-cap {
+  border-top: none; border-left: 1px solid var(--hairline);
+  padding: 40px 44px; display: flex; flex-direction: column; gap: 18px;
+  background: var(--surface, #fff); justify-content: flex-start;
+}
+.lp-piece.expanded .lp-piece-cap-l { font-size: 28px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.15; color: var(--ink); }
+.lp-piece.expanded .lp-piece-cap-r { font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--steel); }
+.lp-piece.expanded .lp-piece-detail-text {
+  font-size: 15px; line-height: 1.6; color: var(--charcoal);
+  padding-top: 18px; border-top: 1px solid var(--hairline);
+  display: block;
+}
+.lp-piece-detail-text { display: none; }
+.lp-piece.expanded .lp-piece-art.lp-photo-bleed { padding: 0; }
+.lp-photo-bleed { padding: 0 !important; }
+.lp-photo-bleed > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-gallery {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline);
+}
+.lp-gallery > figure { margin: 0; aspect-ratio: 1/1; overflow: hidden; border-radius: 4px; background: #efeae0; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, outline-color 160ms ease; outline: 2px solid transparent; outline-offset: 2px; }
+.lp-gallery > figure:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.lp-gallery > figure.is-active { outline-color: var(--primary); }
+.lp-gallery > figure > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-piece:not(.expanded) .lp-gallery { display: none; }
+@media (max-width: 720px) {
+  .lp-gallery { grid-template-columns: repeat(3, 1fr); }
+}
+.lp-close {
+  position: absolute; top: 14px; right: 16px; width: 34px; height: 34px;
+  border-radius: 50%; background: rgba(255,255,255,0.92); border: 1px solid var(--hairline);
+  display: grid; place-items: center; cursor: pointer; font-size: 20px; color: var(--ink);
+  z-index: 5; line-height: 1; padding: 0;
+}
+.lp-close:hover { background: #fff; }
+/* Courses taught — 3-column list */
+.tc-courses {
+  max-width: 1200px; margin: 0 auto; padding: 72px 40px 0;
+}
+.tc-courses h2 {
+  font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--steel); margin: 0 0 24px;
+}
+.tc-level { margin-bottom: 8px; }
+.tc-level-h {
+  width: 100%; background: none; border: 0; cursor: pointer; font: inherit;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--ink); margin: 20px 0 0; padding: 12px 0;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+.tc-level-count {
+  font-size: 11px; font-weight: 600; color: var(--steel);
+  background: var(--surface); border-radius: 9999px; padding: 1px 8px; letter-spacing: 0.3px;
+}
+.tc-level-chev {
+  margin-left: auto; width: 9px; height: 9px;
+  border-right: 2px solid var(--steel); border-bottom: 2px solid var(--steel);
+  transform: rotate(45deg); transition: transform .22s ease; margin-top: -3px;
+}
+.tc-level.collapsed .tc-level-chev { transform: rotate(-45deg); margin-top: 2px; }
+.tc-level-rows {
+  overflow: hidden; transition: max-height .3s ease;
+}
+.tc-level.collapsed .tc-level-rows { max-height: 0 !important; }
+.tc-course { border-top: 1px solid var(--hairline); }
+.tc-course-row {
+  width: 100%; background: none; border: 0; cursor: pointer;
+  display: grid; grid-template-columns: 96px 1fr 20px; gap: 16px; align-items: baseline;
+  padding: 13px 0; text-align: left; font: inherit; color: var(--ink);
+}
+.tc-course-row:hover .tc-course-title { color: var(--primary); }
+.tc-course-code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px; font-weight: 600; color: var(--primary);
+  letter-spacing: 0.3px; line-height: 1.4;
+}
+.tc-course-title { font-size: 16px; font-weight: 500; letter-spacing: -0.2px; color: var(--ink); line-height: 1.3; }
+.tc-course-toggle { position: relative; width: 12px; height: 12px; align-self: center; }
+.tc-course-toggle::before, .tc-course-toggle::after {
+  content: ''; position: absolute; background: var(--steel); border-radius: 1px;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.tc-course-toggle::before { top: 5px; left: 0; width: 12px; height: 2px; }
+.tc-course-toggle::after { left: 5px; top: 0; width: 2px; height: 12px; }
+.tc-course.open .tc-course-toggle::after { transform: scaleY(0); opacity: 0; }
+.tc-course-desc {
+  font-size: 14px; line-height: 1.55; color: var(--charcoal);
+  margin: 0; padding: 0 112px 0 112px;
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height .28s ease, opacity .2s ease, padding-bottom .28s ease;
+}
+.tc-course.open .tc-course-desc { max-height: 320px; opacity: 1; padding-bottom: 16px; }
+@media (max-width: 900px) {
+  .tc-courses { padding: 56px 24px 0; }
+}
+@media (max-width: 560px) {
+  .tc-course-row { grid-template-columns: 72px 1fr 18px; gap: 12px; }
+  .tc-course-desc { padding: 0 0 0 84px; }
+  .tc-course.open .tc-course-desc { padding-bottom: 14px; }
+}
+/* Placeholder art tint for teaching cards without a photo */
+.tc-placeholder { background: var(--card-tint-sky); display: grid; place-items: center; }
+.tc-placeholder svg { width: 72px; height: 72px; opacity: 0.5; }
+@media (max-width: 720px) {
+  .lp-piece.expanded { grid-template-columns: 1fr; }
+  .lp-piece.expanded .lp-piece-cap { border-left: none; border-top: 1px solid var(--hairline); padding: 28px 24px; }
+}
+</style>
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+function PlaceholderArt() {
+  return (
+    <div className="lp-piece-art tc-placeholder">
+      <svg viewBox="0 0 48 48" fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 16 L24 8 L44 16 L24 24 Z" />
+        <path d="M12 20 v9 c0 3 24 3 24 0 v-9" />
+        <line x1="44" y1="16" x2="44" y2="26" />
+      </svg>
+    </div>);
+}
+
+function App() {
+  const [exp, setExp] = useState(null);
+  useEffect(() => {
+    const wrap = document.querySelector('.tc-courses');
+    if (!wrap) return;
+    const onClick = (e) => {
+      const head = e.target.closest('.tc-level-h');
+      if (head && wrap.contains(head)) {
+        const lvl = head.parentElement;
+        const rows = lvl.querySelector('.tc-level-rows');
+        if (lvl.classList.contains('collapsed')) {
+          lvl.classList.remove('collapsed');
+          rows.style.maxHeight = rows.scrollHeight + 'px';
+        } else {
+          rows.style.maxHeight = rows.scrollHeight + 'px';
+          requestAnimationFrame(() => { lvl.classList.add('collapsed'); rows.style.maxHeight = '0px'; });
+        }
+        return;
+      }
+      const row = e.target.closest('.tc-course-row');
+      if (!row || !wrap.contains(row)) return;
+      row.parentElement.classList.toggle('open');
+      // keep the open level's max-height in sync so the description isn't clipped
+      const rows = row.closest('.tc-level-rows');
+      const lvl = row.closest('.tc-level');
+      if (rows && lvl && !lvl.classList.contains('collapsed')) {
+        rows.style.maxHeight = 'none';
+      }
+    };
+    wrap.addEventListener('click', onClick);
+    return () => wrap.removeEventListener('click', onClick);
+  }, []);
+  useEffect(() => {
+    const grid = document.querySelector('.lp-grid');
+    if (!grid) return;
+    grid.querySelectorAll('.lp-piece').forEach((p, i) => {if (!p.dataset.id) p.dataset.id = 'p' + i;});
+    const onClick = (e) => {
+      if (e.target.closest('.lp-close')) {setExp(null);return;}
+      const thumbFig = e.target.closest('.lp-gallery figure');
+      if (thumbFig) {
+        const card = thumbFig.closest('.lp-piece');
+        const thumbImg = thumbFig.querySelector('img');
+        const hero = card && card.querySelector('.lp-photo-bleed > img');
+        if (hero && thumbImg) {
+          hero.src = thumbImg.src;
+          hero.alt = thumbImg.alt;
+          thumbFig.parentElement.querySelectorAll('figure').forEach((f) => f.classList.toggle('is-active', f === thumbFig));
+        }
+        e.stopPropagation();
+        return;
+      }
+      const card = e.target.closest('.lp-piece');
+      if (!card || !grid.contains(card)) return;
+      const id = card.dataset.id;
+      setExp((prev) => prev === id ? null : id);
+    };
+    grid.addEventListener('click', onClick);
+    const onKey = (e) => {if (e.key === 'Escape') setExp(null);};
+    document.addEventListener('keydown', onKey);
+    return () => {grid.removeEventListener('click', onClick);document.removeEventListener('keydown', onKey);};
+  }, []);
+  useEffect(() => {
+    document.querySelectorAll('.lp-piece').forEach((p) => {
+      const isExp = p.dataset.id === exp;
+      p.classList.toggle('expanded', isExp);
+      let close = p.querySelector('.lp-close');
+      if (isExp && !close) {
+        close = document.createElement('button');
+        close.className = 'lp-close';
+        close.setAttribute('aria-label', 'Close');
+        close.textContent = '\u00d7';
+        p.appendChild(close);
+      } else if (!isExp && close) {close.remove();}
+    });
+  }, [exp]);
+  return (
+    <div>
+      <Nav active="academia" />
+
+      <section className="lp-hero" style={{ background: 'var(--card-tint-sky)' }}>
+        <div className="lp-hero-inner">
+          <a href="academia.html" className="lp-hero-back" style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--primary)', textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>← All academia work</a>
+          <div>
+            <span className="eyebrow" style={{ color: 'var(--primary)' }}>Academia</span>
+            <h1 style={{ marginTop: 16 }}>Teaching &amp; curriculum.</h1>
+            <p>Fourteen years in the classroom, specializing in typography and design fundamentals. Teaching is the discipline that keeps craft honest. Building syllabi, critique culture, and the studio rituals students carry into their careers.</p>
+            <div className="lp-hero-meta">
+              <div>Focus<strong>Typography &amp; Design fundamentals</strong></div>
+              <div>Role<strong>Educator · Mentor</strong></div>
+              <div>Span<strong>14 years</strong></div>
+            </div>
+          </div>
+          <div className="lp-block lp-photo-bleed" style={{ overflow: 'hidden' }}>
+            <img src="media/teaching/rose-teaching.jpg" alt="Rose teaching a design class — critiquing student work in a studio" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '78% 38%', transform: 'scale(1.12)', display: 'block' }} />
+          </div>
+        </div>
+      </section>
+
+      <section className="tc-courses">
+        <h2>Courses taught at various institutions</h2>
+        <div className="tc-level collapsed">
+          <button className="tc-level-h" type="button"><span className="tc-level-name">Foundation</span><span className="tc-level-count">17</span><span className="tc-level-chev" aria-hidden="true"></span></button>
+          <div className="tc-level-rows">
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 101</span>
+                <span className="tc-course-title">Illustrator I</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">An introductory course to vector graphics utilizing Adobe Illustrator. Through demonstrations, lectures and exercises, students gain working knowledge of the vector software common in the graphic design field.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 103</span>
+                <span className="tc-course-title">Graphic Symbolism</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Studio course focused on the fundamentals of symbol making through concepts, ideation, and hand-rendered presentations. Lectures emphasized the meanings of marks and symbols, and their history and contemporary uses.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 105</span>
+                <span className="tc-course-title">Digital Imaging</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Introductory pixel-based image manipulation course using Adobe Photoshop.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 110</span>
+                <span className="tc-course-title">Type I — Fundamentals</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Introductory typography course focused on typographic history and rules/standards, with a major emphasis on basic typographic compositions.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 112</span>
+                <span className="tc-course-title">Concept Development</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Focuses on the process of developing strong design concepts through research, ideation, brainstorming, mind mapping, roughs and final presentations.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GRDS 201</span>
+                <span className="tc-course-title">Intro to Graphic Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">A course focused on graphic design basics — fundamental design and compositional concepts, critical thinking and professional execution.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 203</span>
+                <span className="tc-course-title">Layout I</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Fundamental design layout course focused on the basic grid system, visual hierarchy and layout standards. Introduces professional layout software such as Adobe InDesign.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 205</span>
+                <span className="tc-course-title">Digital Imaging II</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Intermediate pixel-based image manipulation. Using Adobe Photoshop, students created conceptual images with a focus on well-crafted compositions, visual hierarchy and basic composition principles.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 210</span>
+                <span className="tc-course-title">Type II — Hierarchy</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Intermediate typography course focused on typographic history and rules/standards, with a major emphasis on visual hierarchy.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 211</span>
+                <span className="tc-course-title">Digital Illustration II</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">An intermediate course in vector graphics utilizing Adobe Illustrator. Major emphasis on realistic dimensional illustrations using the gradient mesh tool.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 213</span>
+                <span className="tc-course-title">Layout II</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Intermediate multi-page design layout course focused on the grid system, visual hierarchy and layout standards using Adobe InDesign.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 214</span>
+                <span className="tc-course-title">Independent Study</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Select students were given one-on-one assignments and critiques based on an agreed subject. Students had to be self-reliant and disciplined to follow through on their ideas while being mentored by the instructor.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 223</span>
+                <span className="tc-course-title">Brand Identity I</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">An introductory course to brand identity. Lectures focused on concepts, marks and logos, the identity package, and applying the brand. The outcome was a complete brand identity process book from concept through application.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 1301</span>
+                <span className="tc-course-title">Communication Design Foundation I</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Undergraduate graphic design introductory course in creative thinking as it applies to visual and verbal problem solving. Introduces the basic terms, concepts, tools and materials related to the field of communication design.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 1302</span>
+                <span className="tc-course-title">Communication Design Foundation II</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Undergraduate graphic design introductory software class with a focus on digital imaging, vector graphics and page layout software.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 2303</span>
+                <span className="tc-course-title">Communication Design Foundation III</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Introductory typography course with a focus on typographic history, typography rules and standards, with a major emphasis on basic typographic compositions and establishing visual hierarchy.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 2304</span>
+                <span className="tc-course-title">Communication Design Foundation IV</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced design course with a focus on poster design. A major emphasis on concepts and image making through the poster medium.</p>
+            </div>
+          </div>
+        </div>
+        <div className="tc-level collapsed">
+          <button className="tc-level-h" type="button"><span className="tc-level-name">Intermediate</span><span className="tc-level-count">6</span><span className="tc-level-chev" aria-hidden="true"></span></button>
+          <div className="tc-level-rows">
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 305</span>
+                <span className="tc-course-title">Studio I</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Studio class introducing basic hand-binding techniques alongside the printing process, with field trips to paper companies and offset printers. Covered the full process from paper selection through finishing techniques such as embossing and varnishing.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 306</span>
+                <span className="tc-course-title">Experimental Visualization</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">A non-traditional image-making studio class. Students explored techniques for making imagery without the computer — traditional fine art such as painting and silk screen printing, in addition to sculpture and photography.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 311</span>
+                <span className="tc-course-title">Type III — Experimental</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced typography course focused on experimental typography. Students explored unique techniques that did not involve the computer — hand rendering, sculpture and photography.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 315</span>
+                <span className="tc-course-title">Information Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">An introduction to information design through lectures, discussions and projects. Assignments focused on designing and executing wayfinding, signage and statistical information.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 332</span>
+                <span className="tc-course-title">Web Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Introduction to basic HTML and Macromedia Dreamweaver for graphic design students. Students created multi-tiered websites focused on visual composition, navigation and functional execution.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 3320</span>
+                <span className="tc-course-title">Advanced Typography</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced design course that addresses issues in page structure and composition, content organization and management, typographic hierarchies, typeface and font selection, and typesetting.</p>
+            </div>
+          </div>
+        </div>
+        <div className="tc-level collapsed">
+          <button className="tc-level-h" type="button"><span className="tc-level-name">Advanced</span><span className="tc-level-count">8</span><span className="tc-level-chev" aria-hidden="true"></span></button>
+          <div className="tc-level-rows">
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 403</span>
+                <span className="tc-course-title">Special Topics</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Instructor-selected subject matter. Package design was chosen to fill a gap in the program; students were required to execute dimensional packages.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 418</span>
+                <span className="tc-course-title">Sequential Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">An introduction to time-based graphic design. Lectures and demonstrations covered the fundamentals of Adobe After Effects.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">GD 419</span>
+                <span className="tc-course-title">Digital Portfolio</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Digital portfolio class for senior-level students. Through discussion and lectures, students evaluated their work then designed and implemented a portfolio website using basic HTML and Macromedia Dreamweaver.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 4000</span>
+                <span className="tc-course-title">Exit Review</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Final review course in which all graduating seniors must participate during their last academic year. Work is examined and evaluated while displayed in the Exit Review.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 4305</span>
+                <span className="tc-course-title">Typography Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced typography course that continues the study of letterform, typography, image and concept relationships for effective communication.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 4314E</span>
+                <span className="tc-course-title">Motion Graphics</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced design course that focuses on the use of typography and other graphic design elements over time. Continuation of design concepts with an investigation of those things in time and space, using principles of pacing, rhythm, sequence, and narrative.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 4314H</span>
+                <span className="tc-course-title">Poster Design</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Advanced design course that explores and experiments with the usage of the written word integrated with visual imagery, using digital and traditional photography, illustration, and other graphic elements.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 4315</span>
+                <span className="tc-course-title">Portfolio</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Focuses on preparations for entry into professional practice, including preparation of a final portfolio presentation, creation of a resume, self-promotions, the interview process, and guidelines for freelance employment.</p>
+            </div>
+          </div>
+        </div>
+        <div className="tc-level collapsed">
+          <button className="tc-level-h" type="button"><span className="tc-level-name">Graduate</span><span className="tc-level-count">3</span><span className="tc-level-chev" aria-hidden="true"></span></button>
+          <div className="tc-level-rows">
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 5331</span>
+                <span className="tc-course-title">Graduate Studio — Experiential Spaces</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Graduate-level design course with emphasis on space interactivity and experience. Focus on research, writing and concept development.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 5360F</span>
+                <span className="tc-course-title">Graduate Studio — Alternative Printing Methods</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Graduate-level design course that explores alternative printing methods such as screen-printing and letterpress.</p>
+            </div>
+            <div className="tc-course">
+              <button className="tc-course-row" type="button">
+                <span className="tc-course-code">ARTC 5360H</span>
+                <span className="tc-course-title">Graduate Studio — Social Media</span>
+                <span className="tc-course-toggle" aria-hidden="true"></span>
+              </button>
+              <p className="tc-course-desc">Graduate-level design course that explores the implications of social networking and mobile communications in contemporary communication design.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="tc-courses" style={{ paddingBottom: 8 }}>
+        <h2 style={{ marginBottom: 0 }}>Various award winning student work</h2>
+      </section>
+
+      <div className="lp-grid">
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/teaching/lego-guggenheim.jpg" alt="Lego Guggenheim interactive poster — pull-tab reveals facts about the Solomon R. Guggenheim Museum" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Lego Guggenheim<br />interactive poster</div>
+            <div className="lp-piece-cap-r">Adrianne Gutierrez, Texas State University</div>
+            <div className="lp-piece-detail-text">2011 AIGA Flux National Design Competition
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/lego-guggenheim.jpg" alt="Lego Guggenheim interactive poster" /></figure>
+                <figure><img src="media/teaching/lego-guggenheim-spread.jpg" alt="Published spread — UCDA Design Education Summit, featuring the interactive LEGO Architecture posters" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/teaching/type-rules-1.jpg" alt="Investigating Type — tag-style typography reference cards with hand-lettered terms and pin-back buttons" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Investigating Type</div>
+            <div className="lp-piece-cap-r">Noe Perez, Texas State University</div>
+            <div className="lp-piece-detail-text">2009 Art Directors Club of Houston — Gold Medal Award
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/type-rules-1.jpg" alt="Full set of typography reference tags" /></figure>
+                <figure><img src="media/teaching/type-rules-2.jpg" alt="Rule, Rag and Lorem Ipsum tags in detail" /></figure>
+                <figure><img src="media/teaching/type-rules-3.jpg" alt="Bleed tag" /></figure>
+                <figure><img src="media/teaching/type-rules-4.jpg" alt="Margins tag" /></figure>
+                <figure><img src="media/teaching/type-rules-5.jpg" alt="Ligatures tag" /></figure>
+                <figure><img src="media/teaching/type-rules-6.jpg" alt="Kerning tag" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/teaching/environmental-ethanol.jpg" alt="Environmental awareness poster — corn cob merged with a gas pump nozzle, 'ethanol lowers gasoline prices in the united states'" style={{ objectPosition: 'center bottom', transform: 'scale(1.06)', transformOrigin: 'center bottom' }} />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Environmental Awareness Poster Series</div>
+            <div className="lp-piece-cap-r">David Irias, The Art Institute of Houston</div>
+            <div className="lp-piece-detail-text">2007 Creative Summit XXI — Merit Award · Gary Baseman $5 Award
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/environmental-ethanol.jpg" alt="Ethanol awareness poster" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/teaching/andrea-yates.jpg" alt="Andrea Yates editorial spread — bathtub with children's hands, 'she drowned the children because they were not righteous'" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Andrea Yates</div>
+            <div className="lp-piece-cap-r">Crystal Speedon, The Art Institute of Houston</div>
+            <div className="lp-piece-detail-text">2005 Art Directors Club of Houston — Gold Medal Award
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/andrea-yates.jpg" alt="Andrea Yates editorial spread" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed" style={{ background: '#2a2a2a' }}>
+            <img src="media/teaching/dual-narrative-1.jpg" alt="Dual Narrative — hand-bound artist book open to a deckle-edged spread with letterpress text and imagery" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Dual Narrative</div>
+            <div className="lp-piece-cap-r">Kristen LaBarbera, The Art Institute of Houston</div>
+            <div className="lp-piece-detail-text">2005 Art Directors Club of Houston — Student Merit Award
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/dual-narrative-1.jpg" alt="Dual Narrative artist book — open spread" /></figure>
+                <figure><img src="media/teaching/dual-narrative-2.jpg" alt="Dual Narrative artist book — standing with illustrated page" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed" style={{ background: '#000' }}>
+            <img src="media/teaching/how-it-works.jpg" alt="How it Works — movie clapperboard packaging holding illustrated cards" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">How it Works</div>
+            <div className="lp-piece-cap-r">Andromeda Mendoza, The Art Institute of Houston</div>
+            <div className="lp-piece-detail-text">2006 Creative Summit XX — Merit Award
+              <div className="lp-gallery">
+                <figure><img src="media/teaching/how-it-works.jpg" alt="How it Works clapperboard packaging" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

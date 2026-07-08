@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper &amp; Dimension — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<style>
+.lp-piece { cursor: pointer; transition: transform 200ms ease, box-shadow 200ms ease; position: relative; }
+.lp-piece:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.lp-piece.expanded {
+  grid-column: 1 / -1 !important;
+  min-height: 0 !important;
+  cursor: default;
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+}
+.lp-piece.expanded:hover { transform: none; box-shadow: var(--shadow-2); }
+.lp-piece.expanded .lp-piece-art { min-height: 480px; }
+.lp-piece.expanded .lp-piece-cap {
+  border-top: none; border-left: 1px solid var(--hairline);
+  padding: 40px 44px; display: flex; flex-direction: column; gap: 18px;
+  background: var(--surface, #fff); justify-content: flex-start;
+}
+.lp-piece.expanded .lp-piece-cap-l { font-size: 28px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.15; color: var(--ink); }
+.lp-piece.expanded .lp-piece-cap-r { font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--steel); }
+.lp-piece.expanded .lp-piece-detail-text {
+  font-size: 15px; line-height: 1.6; color: var(--charcoal);
+  padding-top: 18px; border-top: 1px solid var(--hairline);
+  display: block;
+}
+.lp-piece-detail-text { display: none; }
+.lp-piece.expanded .lp-piece-art.lp-photo-bleed { padding: 0; }
+.lp-photo-bleed { padding: 0 !important; }
+.lp-photo-bleed > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-gallery {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline);
+}
+.lp-gallery > figure { margin: 0; aspect-ratio: 1/1; overflow: hidden; border-radius: 4px; background: #efeae0; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, outline-color 160ms ease; outline: 2px solid transparent; outline-offset: 2px; }
+.lp-gallery > figure:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.lp-gallery > figure.is-active { outline-color: var(--brand-pink-deep); }
+.lp-gallery > figure > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-piece:not(.expanded) .lp-gallery { display: none; }
+@media (max-width: 720px) {
+  .lp-gallery { grid-template-columns: repeat(3, 1fr); }
+}
+.lp-close {
+  position: absolute; top: 14px; right: 16px; width: 34px; height: 34px;
+  border-radius: 50%; background: rgba(255,255,255,0.92); border: 1px solid var(--hairline);
+  display: grid; place-items: center; cursor: pointer; font-size: 20px; color: var(--ink);
+  z-index: 5; line-height: 1; padding: 0;
+}
+.lp-close:hover { background: #fff; }
+@media (max-width: 720px) {
+  .lp-piece.expanded { grid-template-columns: 1fr; }
+  .lp-piece.expanded .lp-piece-cap { border-left: none; border-top: 1px solid var(--hairline); padding: 28px 24px; }
+}
+</style>
+<script type="text/babel">
+
+
+const { useState, useEffect } = React;
+function App() {
+  const [exp, setExp] = useState(null);
+  useEffect(() => {
+    const grid = document.querySelector('.lp-grid');
+    if (!grid) return;
+    grid.querySelectorAll('.lp-piece').forEach((p, i) => {if (!p.dataset.id) p.dataset.id = 'p' + i;});
+    const onClick = (e) => {
+      if (e.target.closest('.lp-close')) {setExp(null);return;}
+      const thumbFig = e.target.closest('.lp-gallery figure');
+      if (thumbFig) {
+        const card = thumbFig.closest('.lp-piece');
+        const thumbImg = thumbFig.querySelector('img');
+        const hero = card && card.querySelector('.lp-photo-bleed > img');
+        if (hero && thumbImg) {
+          hero.src = thumbImg.src;
+          hero.alt = thumbImg.alt;
+          thumbFig.parentElement.querySelectorAll('figure').forEach((f) => f.classList.toggle('is-active', f === thumbFig));
+        }
+        e.stopPropagation();
+        return;
+      }
+      const card = e.target.closest('.lp-piece');
+      if (!card || !grid.contains(card)) return;
+      const id = card.dataset.id;
+      setExp((prev) => prev === id ? null : id);
+    };
+    grid.addEventListener('click', onClick);
+    const onKey = (e) => {if (e.key === 'Escape') setExp(null);};
+    document.addEventListener('keydown', onKey);
+    return () => {grid.removeEventListener('click', onClick);document.removeEventListener('keydown', onKey);};
+  }, []);
+  useEffect(() => {
+    document.querySelectorAll('.lp-piece').forEach((p) => {
+      const isExp = p.dataset.id === exp;
+      p.classList.toggle('expanded', isExp);
+      let close = p.querySelector('.lp-close');
+      if (isExp && !close) {
+        close = document.createElement('button');
+        close.className = 'lp-close';
+        close.setAttribute('aria-label', 'Close');
+        close.textContent = '\u00d7';
+        p.appendChild(close);
+      } else if (!isExp && close) {close.remove();}
+    });
+  }, [exp]);
+  return (
+    <div>
+      <Nav active="letterpress" />
+
+      <section className="lp-hero">
+        <div className="lp-hero-inner">
+          <a href="analog.html" className="lp-hero-back" style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--brand-pink-deep)', textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>← All analog design work</a>
+          <div>
+            <span className="eyebrow" style={{ color: 'var(--brand-pink-deep)' }}>Analog Practice · Paper engineering &amp; sculpture</span>
+            <h1 style={{ marginTop: 16 }}>Paper &amp; dimension.</h1>
+            <p>Design that moves from the flat plane into something you can hold. A score, a fold, a die-cut, a stack — small tactile commitments that change what a printed object means and what it asks of the viewer.</p>
+            <div className="lp-hero-meta">
+              <div>Techniques<strong>Origami · die-cut &amp; score · paper sculpture</strong></div>
+              <div>Materials<strong>Road maps · business cards · flyers · cover stock</strong></div>
+            </div>
+          </div>
+          <div className="lp-block lp-photo-bleed" style={{ overflow: 'hidden', background: '#0c0c0c', minHeight: 320 }}>
+            <img src="media/dimension/houston_toad_origami.jpg" alt="Origami toad folded from a Texas road map" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          </div>
+        </div>
+      </section>
+
+      <div className="lp-grid">
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/dimension/houston_toad_poster.jpg" alt="Houston Toad — finished poster with origami toad folded from a Texas road map" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Houston Toad — Houston Zoo conservation poster</div>
+            <div className="lp-piece-cap-r">Designer / Art Director · Client: Houston Zoo</div>
+            <div className="lp-piece-detail-text">Designed for the Houston Zoo <em>Mane Event</em>, where the Houston Toad poster was juried and selected as a winning entry to represent one of the 12 conservation efforts of the Houston Zoo. The poster was up for auction at the Houston Zoo Wildlife Conservation Gala with Dr. Jane Goodall.<br /><br />The toad is folded entirely from a real Texas road map — Houston, Conroe, Huntsville, the Brazos basin — so the species&apos; lost range becomes the body of the animal that lost it.<br /><br /><strong>Recognition.</strong> Juried group show, national in scope.
+              <div className="lp-gallery">
+                <figure><img src="media/dimension/houston_toad_poster.jpg" alt="Houston Toad — finished poster" /></figure>
+                <figure><img src="media/dimension/houston_toad_framed.jpg" alt="Framed Houston Toad poster mockup" /></figure>
+                <figure><img src="media/dimension/houston_toad_origami.jpg" alt="Origami toad folded from Texas road map" /></figure>
+                <figure><img src="media/dimension/houston_toad_map.jpg" alt="Source Texas road map used to fold the toad" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed" style={{ background: '#0c0c0c' }}>
+            <img src="media/dimension/spine_detail.jpg" alt="24 Vertebrae but Still No Spine — paper spine of recycled business cards mounted on black panel" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">24 Vertebrae but Still No Spine</div>
+            <div className="lp-piece-cap-r">Recycled business cards · 2&quot; × 10.5&quot; · 2009</div>
+            <div className="lp-piece-detail-text">When does a printed piece&apos;s life end? After it advertised or promoted what was intended, is it now obsolete and discarded? Was the original form appropriate for the real message? In Newton&apos;s paper investigations, she repurposes discarded printed pieces and recontextualizes them into sculptural objects. The objects are her reactions to the original purpose of the printed piece and the &quot;true&quot; meaning behind them.<br /><br /><strong>Recognition.</strong> Honorable Mention — 2009 Art Interview International Online, Berlin, Germany.
+              <div className="lp-gallery">
+                <figure><img src="media/dimension/spine_close.jpg" alt="Close-up of the paper spine, lit against black" /></figure>
+                <figure><img src="media/dimension/spine_detail.jpg" alt="Spine mounted on black panel with curved drop shadow" /></figure>
+                <figure><img src="media/dimension/spine_wide.jpg" alt="Gallery installation — spine on the wall with bench in foreground" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/dimension/prefab_fullback.jpg" alt="PreFAB — interactive paper manipulation poster for UH College of Architecture, Fall 2006 lecture series" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">PreFAB — UH College of Architecture lecture series</div>
+            <div className="lp-piece-cap-r">Designer / Art Director · Client: UH College of Architecture · 2006</div>
+            <div className="lp-piece-detail-text">Interactive paper-manipulation poster for the University of Houston College of Architecture Fall 2006 lecture series. The flat sheet is scored, die-cut, and folded by the recipient into a small prefab house — the lecture schedule and speaker list visible flat, the architectural object only revealed once the audience does the building.
+              <div className="lp-gallery">
+                <figure><img src="media/dimension/prefab_fullback.jpg" alt="Full poster — flat sheet with assembled house above" /></figure>
+                <figure><img src="media/dimension/prefab_model.jpg" alt="Detail of the assembled prefab house and lecture title" /></figure>
+                <figure><img src="media/dimension/prefab_insidemap.jpg" alt="Inside view — site map printed on the interior of the folded house" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed" style={{ background: '#0c0c0c' }}>
+            <img src="media/dimension/excess_detail.jpg" alt="A Study in Excess — paper sculptures folded from discarded escort service flyers" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">A Study in Excess</div>
+            <div className="lp-piece-cap-r">Discarded escort service flyers · varied · 2009</div>
+            <div className="lp-piece-detail-text">When does a printed piece&apos;s life end? After it advertised or promoted what was intended, is it now obsolete and discarded? Was the original form appropriate for the real message? In Newton&apos;s paper investigations, she repurposes discarded printed pieces and recontextualizes them into sculptural objects. The objects are her reactions to the original purpose of the printed piece and the &quot;true&quot; meaning behind them.
+              <div className="lp-gallery">
+                <figure><img src="media/dimension/excess_detail.jpg" alt="Detail — folded sculptures from escort service flyers" /></figure>
+                <figure><img src="media/dimension/excess_wide.jpg" alt="Gallery installation — sculptures arranged on a white plinth" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <Footer />
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

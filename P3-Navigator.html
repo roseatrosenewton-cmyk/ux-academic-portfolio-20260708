@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigator — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useState, useEffect, useRef } = React;
+
+const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+function useInView(threshold = 0.35) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {if (e.isIntersecting) setInView(true);});
+    }, { threshold });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, inView];
+}
+
+function CountUpMetric({ to = 300, suffix = '%', duration = 1500, delay = 400 }) {
+  const [val, setVal] = useState(0);
+  const [ref, inView] = useInView();
+  const started = useRef(false);
+  useEffect(() => {
+    if (!inView || started.current) return;
+    started.current = true;
+    const startTime = performance.now() + delay;
+    let raf;
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - startTime) / duration));
+      setVal(Math.round(to * easeOutQuint(t)));
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, to, duration, delay]);
+  return (
+    <div ref={ref} className="cs-result-n" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, opacity: inView ? 1 : 0, transition: 'opacity 600ms ease' }}>
+      <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: "28px", lineHeight: "1.1" }}>{val}{suffix}</span>
+    </div>);
+
+}
+
+function RiseUpMetric({ children, delay = 700 }) {
+  const [ref, inView] = useInView();
+  return (
+    <div ref={ref} className="cs-result-n" style={{ overflow: 'hidden', display: 'block', paddingBottom: 4 }}>
+      <span style={{ display: 'inline-block', transform: inView ? 'translateY(0)' : 'translateY(110%)', opacity: inView ? 1 : 0, transition: `transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 700ms ease ${delay}ms`, fontSize: "28px" }}>{children}</span>
+    </div>);
+
+}
+
+function CountdownMetric({ duration = 2200, delay = 200 }) {
+  const [val, setVal] = useState(25);
+  const [angle, setAngle] = useState(0);
+  const [ref, inView] = useInView();
+  useEffect(() => {
+    if (!inView) return;
+    const startTime = performance.now() + delay;
+    const from = 25,to = 5;
+    let raf;
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - startTime) / duration));
+      const eased = easeOutQuint(t);
+      setVal(Math.round(from + (to - from) * eased));
+      setAngle(-eased * 360);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, duration, delay]);
+  return (
+    <div ref={ref} className="cs-result-n" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, opacity: inView ? 1 : 0, transition: 'opacity 600ms ease' }}>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ alignSelf: 'center', transform: `rotate(${angle}deg) ${inView ? 'scale(1)' : 'scale(0.85)'}`, opacity: inView ? 1 : 0, transition: 'opacity 500ms ease 100ms' }}>
+        <circle cx="12" cy="12" r="9" />
+        <line x1="12" y1="12" x2="12" y2="6.5" />
+        <line x1="12" y1="12" x2="8.5" y2="14" />
+      </svg>
+      <span style={{ fontVariantNumeric: 'tabular-nums' }}>{val}<span style={{ fontSize: '0.45em', fontWeight: 500, color: 'var(--slate)', marginLeft: 4 }}>min</span></span>
+    </div>);
+
+}
+
+const SECTIONS = [
+{ id: 'overview', label: 'Overview' },
+{ id: 'opportunity', label: 'Opportunity' },
+{ id: 'process', label: 'Process' },
+{ id: 'delivery', label: 'The Solution' },
+{ id: 'results', label: 'Results' },
+{ id: 'reflections', label: 'Lessons Learned' }];
+
+
+function SectionNav() {
+  const [active, setActive] = useState('overview');
+  useEffect(() => {
+    const onScroll = () => {
+      let cur = 'overview';
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top < 200) cur = s.id;
+      }
+      setActive(cur);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div className="cs-section-nav">
+      <div className="cs-section-nav-inner">
+        {SECTIONS.map((s) =>
+        <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'active' : ''}>{s.label}</a>
+        )}
+      </div>
+    </div>);
+
+}
+
+function App() {
+  return (
+    <div>
+      <Nav active="case-studies" />
+
+      <section className="cs-hero">
+        <div className="cs-hero-inner">
+          <a className="cs-hero-back" href="index.html">← All case studies</a>
+          <h1>Simplifying Enterprise Mobility
+</h1>
+          <p className="cs-hero-sub">Synchronizing Enterprise Content for the Modern Workforce
+</p>
+          <div className="cs-hero-meta">
+            <div>Year<strong>2015</strong></div>
+            <div>Role<strong>Senior Design Team Lead and Manager</strong></div>
+            <div>Scope<strong>Mobile + desktop sync + web</strong></div>
+            <div>Outcome<strong>Shipped to App Store (iPhone + iPad)</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ background: 'var(--brand-navy)', padding: '0 40px 80px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', borderRadius: 12, overflow: 'hidden', boxShadow: 'var(--shadow-3)', border: '1px solid rgba(255,255,255,0.08)', aspectRatio: '1297 / 1138', background: '#fff' }}>
+          <img src="assets/navigator-appstore.png" alt="IBM Navigator Mobile listing on the Apple App Store" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+        </div>
+      </div>
+
+      <SectionNav />
+
+      <article className="cs-body" style={{ fontWeight: 500 }}>
+
+        <section id="overview" className="cs-block">
+          <span className="eyebrow">Overview</span>
+          <h2>Bringing enterprise content management to your pocket.</h2>
+
+          <div style={{ background: 'var(--card-tint-peach)', borderRadius: 12, padding: '28px 32px', margin: '24px 0 32px', display: 'grid', gridTemplateColumns: '180px 1fr', gap: 32, alignItems: 'start' }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 6 }}>My Role</div>
+              <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.2px', color: 'var(--ink)', lineHeight: 1.3 }}>Senior Design Team Lead and Manager</div>
+              <div style={{ fontSize: 13, color: 'var(--charcoal)', marginTop: 4 }}>IBM Navigator Mobile · Enterprise Content Management</div>
+            </div>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--ink)' }}>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Led end-to-end design for IBM Navigator Mobile — bringing secure access, sync, and management of business-critical documents to iPhone and iPad.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Established design operations for a junior team: stand-up rituals, file-naming standards, and a critique cadence that reduced "work about work."</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Partnered with engineering and product leadership using IBM Hills (user-centric outcomes) to balance technical constraints with business goals.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Mentored a "green" team in Design Thinking and Sponsor User research — turning curiosity into a disciplined, client-grounded design practice.</span></li>
+            </ul>
+          </div>
+          <p>I joined this project mid-stream to provide the strategic glue needed to move from a conceptual phase to a global launch. My focus was split between Product Strategy and Operational Excellence.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 32 }}>
+            <div style={{ background: 'var(--card-tint-sky)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0a4f8a' }}>MANAGEMENT & MENTORSHIP</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Raising the craft bar.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Scaling a "green" design team by establishing professional standards.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-mint)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0f5d2c' }}>BUSINESS STRATEGY</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Aligned to the bigger picture.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Aligning design outputs with IBM’s broader cloud and content ecosystems.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-lavender)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--brand-purple-800)' }}>DESIGN QUALITY & METHODOLOGY</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Holding the IBM Design bar.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Ensuring the final UI/UX met the high bar of IBM’s Design Language.
+
+
+Implementing IBM Design Thinking to bridge the gap between engineering and user needs.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="opportunity" className="cs-block">
+          <span className="eyebrow">Opportunity</span>
+          <h2>How might we create a frictionless sync-and-access workflow that ensures “always-on” productivity for the mobile workforce?
+</h2>
+          <p>The challenge In an increasingly mobile world, enterprise users faced a significant friction point: the inability to access, sync, and manage business-critical documents securely while away from their desks. The “opportunity” was to bridge the gap between heavy-duty enterprise content management and the seamless, “tap-and-go” experience users expect from mobile apps.</p>
+        </section>
+
+        <section id="process" className="cs-block">
+          <span className="eyebrow">Process</span>
+          <h2>From a persona's emotional arc, to three Hills, to a sitemap that held them all together.</h2>
+          <p>I directed the team to ground the work in a single sales rep — Justin — and the moments his week broke down. From his journey I had the team write three Hills: short, testable statements of what users had to be able to do. Every screen, flow, and tradeoff after that was measured against them, with a sitemap and cross-surface IA translating intent into structure across mobile, desktop sync, and web.</p>
+          <h3 style={{ marginTop: 40, marginBottom: 8 }}>Justin — our primary persona</h3>
+          <p>I steered the team toward a single anchor persona: Justin, a field sales rep at IBM. He spends his week between airports, customer sites, and his couch — moving between phone, laptop, and tablet — and his frustration with content fragmentation became the team's north star. I had the team map his emotional arc through a sales cycle to find the moments where the product had to step in and reduce friction.</p>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1920 / 1080', overflow: 'hidden', background: '#fff', padding: 0, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-justins-journey.jpeg" alt="Justin's journey map — emotional arc across Research, Initial Contact, Demonstration, Refinement, Follow up, and Wait stages, with peaks at Smile & Dial and Optimistic/Determined and dips at Scattered, Nervous, and Uncertain." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Justin's emotional journey across a sales cycle — peaks of confidence (Smile & Dial, Optimistic) and dips of friction (Scattered, Nervous, Uncertain) gave us specific moments to design for.</div>
+          </div>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1664 / 944', overflow: 'hidden', background: '#fff', padding: 0, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-narrative-storyboard.png" alt="Hand-drawn six-panel storyboard — a sales rep tracks current leads, forgets a contact name and uses Navigator to recover it, adds people to a teamspace, presents IBM in a pitch meeting, shows the prospect the app, and closes the deal." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">A narrative storyboard the team produced under my direction to align everyone on the human story behind the product — a sales rep moving from a list of leads, through a forgotten-name moment of friction, to closing an enterprise deal with Navigator in hand.</div>
+          </div>
+
+          <h3 style={{ marginTop: 56, marginBottom: 8 }}>Three Hills — the goals we committed to</h3>
+          <p>Hills are IBM Design Thinking's way of writing intent: a single sentence describing what a user can do, that the team commits to making true. I ran the framing sessions with PM and Eng leadership and we landed on three. Every screen, flow, and tradeoff after this point was tested against them — the bar I held the team to in critique.</p>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1920 / 1080', overflow: 'hidden', background: '#fff', padding: 0, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-hill-1.jpeg" alt="Hill 1 — Justin can access his personal content and business content on one platform that syncs to all of his devices. Shown alongside an iPhone mockup of the IBM Navigator home screen with All Files (IBM Sales, My Files) and Views (Recent, Favorites, Shared)." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap"><strong>Hill 1 — One platform, every device.</strong> Justin can access his personal content and business content on one platform that syncs to all of his devices.</div>
+          </div>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1920 / 1080', overflow: 'hidden', background: '#fff', padding: 0, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-hill-2.jpeg" alt="Hill 2 — Justin can share files with anyone outside of his business as quickly and securely as he can with anyone internally. Shown alongside an iPhone mockup of a Share a File screen with recipients, permissions, expiration dates, and access controls." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap"><strong>Hill 2 — External sharing without compromise.</strong> Justin can share files with anyone outside of his business as quickly and securely as he can with anyone internally.</div>
+          </div>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1920 / 1080', overflow: 'hidden', background: '#fff', padding: 0, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-hill-3.jpeg" alt="Hill 3 — Justin and his colleagues can collaboratively access the content, updates, and workflows of multiple projects and teams on one platform. Shown alongside an iPhone mockup of a Demos teamspace with Files, Tasks, and People tabs." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap"><strong>Hill 3 — Collaborate across projects and teams.</strong> Justin and his colleagues can collaboratively access the content, updates, and workflows of multiple projects and teams on one platform.</div>
+          </div>
+
+          <h3 style={{ marginTop: 56, marginBottom: 8 }}>Sitemap — translating Hills into structure</h3>
+          <p>With the Hills in place, I had the team map every screen the app would need to support them. The sitemap forced a commitment to a navigation model — a four-tab base of Files, Teamspace, On Device, and Settings — and exposed the file/folder hierarchy that every later flow had to respect. I reviewed the structure and signed it off before we moved into flows.</p>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '2128 / 800', overflow: 'hidden', background: '#fff', padding: 24, borderRadius: 8, border: '1px solid var(--border)' }}>
+              <img src="assets/navigator-sitemap.png" alt="IBM Navigator sitemap — Log In branches to Files, Teamspace, On Device, and Settings. Files contains Business Folder, My Folder, Recent Items, and Shared Files (which splits into Shared by Me and Shared with Me). Teamspace contains Teamspace 1 with Files and Members tabs, Members leading to User profile and Role Settings. Settings contains Auto Sync, Sync Over Cellular, Send Feedback, About IBM Navigator, Help, and Log Out." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Full sitemap for IBM Navigator — Log In, four primary tabs, and every nested view they had to support across mobile, desktop sync, and web.</div>
+          </div>
+
+          <h3 style={{ marginTop: 56, marginBottom: 8 }}>Information architecture and screen flows</h3>
+          <p>From the sitemap I directed the team to draw the system view — how the same content lives across mobile, desktop sync, and web — then trace the two flows that mattered most: collaboration (Home → Teamspace → People) and personal content (My Folder vs. Collections). I used these flows in critique to keep cross-surface behavior consistent.</p>
+          <div className="cs-figure">
+            <div className="cs-figure-img" style={{ aspectRatio: '16/9', overflow: 'hidden', background: '#fff', padding: 24 }}>
+              <img src="assets/navigator-ia-diagram.png" alt="System architecture diagram — Mobile app, Desktop sync, and Web application — showing how IBM Sales repository, teamspaces, My Folder, and selective sync relate across all three surfaces." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Cross-surface IA — mapping how Mobile, Desktop sync, and Web see the same content. Selective sync, automatic sync, and shared folders had to behave consistently across every device and predictably for the user.</div>
+          </div>
+          <div className="cs-figure">
+            <div className="cs-figure-img" style={{ aspectRatio: '2025 / 951', overflow: 'hidden', background: '#fff', padding: 0 }}>
+              <img src="assets/navigator-flow-home-teamspace.png" alt="Annotated screen flow — Home screen lists IBM Sales, People, and Teamspaces; tapping a teamspace shows Files and a People tab; the People tab leads to an A–Z directory; tapping a person shows their profile with recent shared content." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Home → Teamspace → People — the primary collaboration flow, annotated with the file/folder structure that connects each step.</div>
+          </div>
+          <div className="cs-figure">
+            <div className="cs-figure-img" style={{ aspectRatio: '2025 / 1015', overflow: 'hidden', background: '#fff', padding: 0 }}>
+              <img src="assets/navigator-flow-myfolder-collections.png" alt="Annotated screen flow — My Folder shows items selectively synced to this phone followed by a folder/file list; Collections shows Recent, Shared (with me/by me), and Favorites — each a file/folder list." style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">My Folder vs. Collections — clarifying the distinction between what's synced to a specific device and the cross-device views the user wants to drop into.</div>
+          </div>
+
+        </section>
+
+        <section id="delivery" className="cs-block">
+          <span className="eyebrow">The Solution</span>
+          <h2>Seamless Enterprise Mobility
+</h2>
+          <p>IBM Navigator Mobile was designed to be the mobile extension of the user's business life. By extending sync capabilities to business content, we provided a secure environment where collaboration wasn't tethered to a laptop.</p>
+          <h3 style={{ margin: '32px 0 16px', fontSize: 22, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Key Pillars of the Experience</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, margin: '0 0 24px' }}>
+            <div style={{ padding: 28, background: 'var(--card-tint-mint)', borderRadius: 12, borderLeft: '3px solid var(--brand-mint-700, #1aae39)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>Universal Sync</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>Real-time access to the latest versions of business documents.</p>
+            </div>
+            <div style={{ padding: 28, background: 'var(--card-tint-sky)', borderRadius: 12, borderLeft: '3px solid #0a4f8a' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>Cross-Platform Parity</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>A unified experience across both iOS and Android.</p>
+            </div>
+            <div style={{ padding: 28, background: 'var(--card-tint-lavender)', borderRadius: 12, borderLeft: '3px solid var(--primary)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>Enterprise-Grade Security</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>Balancing ease of use with the "Zero Trust" requirements of IBM’s client base.</p>
+            </div>
+          </div>
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '1297 / 1138', overflow: 'hidden', background: '#fff', borderRadius: 8, padding: 0 }}>
+              <img src="assets/navigator-appstore.png" alt="IBM Navigator Mobile listing on the Apple App Store" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Live on the App Store — IBM Navigator Mobile, available for iPhone and iPad.</div>
+          </div>
+        </section>
+
+        <section id="results" className="cs-block">
+          <span className="eyebrow">Results</span>
+          <h2>From Concept to App Store
+          </h2>
+          <p>By the time I joined, the team had spent months exploring the problem space without a clear path to ship. Within my first year as Design Team Lead, we moved from open-ended exploration to a shipped product on both the App Store and Google Play.</p>
+          <div className="cs-figure" style={{ marginTop: 8 }}>
+            <div className="cs-figure-img" style={{ aspectRatio: '4/5', overflow: 'hidden', background: '#f6f7f9', borderRadius: 8, maxWidth: 520, margin: '0 auto' }}>
+              <img src="assets/navigator-blog.png" alt="IBM blog post — New IBM Navigator Mobile iOS App Release" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">Public launch — the IBM ECM blog announcing the redesigned IBM Navigator Mobile app.</div>
+          </div>
+          <div className="cs-results-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>DUAL PLATFORMS</div>
+              <div style={{ height: 96, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 18, marginBottom: 12 }}>
+                <svg width="56" height="56" viewBox="0 0 384 512" fill="#000" xmlns="http://www.w3.org/2000/svg" aria-label="Apple App Store" style={{ display: 'block' }}>
+                  <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+                </svg>
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Google Play Store" style={{ display: 'block' }}>
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a1 1 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92z" fill="#00A0FF" />
+                  <path d="M17.222 8.428l-3.43 3.572 3.43 3.572 4.118-2.343a1 1 0 0 0 0-1.741l-4.118-2.345v-.715z" fill="#FFBF00" />
+                  <path d="M17.222 15.572L13.792 12 3.61 22.186a1 1 0 0 0 1.084.075l12.528-6.69z" fill="#FF3A44" />
+                  <path d="M3.609 1.814a1 1 0 0 1 1.085.075l12.528 6.685L13.792 12 3.61 1.814z" fill="#00D459" />
+                </svg>
+              </div>
+              <span style={{ display: 'block', fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', color: 'var(--primary)', lineHeight: 1.1, marginBottom: 12 }}><RiseUpMetric>2 platforms</RiseUpMetric></span>
+              <div className="cs-result-l">Successfully shipped to both the iOS App Store and Google Play Store.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>TEAM MATURITY</div>
+              <div style={{ height: 96, display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+                <svg width="100%" height="auto" viewBox="0 0 260 96" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="A seed growing into a sapling and then a full tree" style={{ display: 'block' }}>
+                  {/* Ground line */}
+                  <path d="M8 84 L 252 84" stroke="#c9d4cc" strokeWidth="1.5" strokeLinecap="round" />
+                  {/* Stage 1 — Seed sprout */}
+                  <ellipse cx="40" cy="84" rx="14" ry="2.5" fill="#e6dfd3" />
+                  <path d="M40 84 L 40 70" stroke="#5a6b62" strokeWidth="1.75" strokeLinecap="round" />
+                  <path d="M40 72 C 34 70, 32 66, 34 62" stroke="var(--brand-mint-700, #1aae39)" strokeWidth="1.75" strokeLinecap="round" fill="none" />
+                  <ellipse cx="32" cy="62" rx="5" ry="3" transform="rotate(-25 32 62)" fill="var(--brand-mint-700, #1aae39)" />
+                  <ellipse cx="46" cy="66" rx="5" ry="3" transform="rotate(25 46 66)" fill="#0f5d2c" />
+                  {/* Stage 2 — Sapling */}
+                  <ellipse cx="130" cy="84" rx="18" ry="2.5" fill="#e6dfd3" />
+                  <path d="M130 84 L 130 50" stroke="#7a5a3a" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M130 64 L 120 56" stroke="#7a5a3a" strokeWidth="2" strokeLinecap="round" />
+                  <path d="M130 60 L 140 52" stroke="#7a5a3a" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="130" cy="46" r="11" fill="var(--brand-mint-700, #1aae39)" />
+                  <circle cx="120" cy="52" r="6" fill="#0f5d2c" />
+                  <circle cx="140" cy="50" r="6" fill="#0f5d2c" />
+                  {/* Stage 3 — Full tree */}
+                  <ellipse cx="220" cy="84" rx="26" ry="3" fill="#e6dfd3" />
+                  <path d="M220 84 L 220 40" stroke="#5a3e22" strokeWidth="3.5" strokeLinecap="round" />
+                  <path d="M220 58 L 208 48" stroke="#5a3e22" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M220 52 L 232 42" stroke="#5a3e22" strokeWidth="2.5" strokeLinecap="round" />
+                  <circle cx="220" cy="32" r="18" fill="var(--brand-mint-700, #1aae39)" />
+                  <circle cx="206" cy="40" r="11" fill="#0f5d2c" />
+                  <circle cx="234" cy="38" r="11" fill="#0f5d2c" />
+                  <circle cx="220" cy="20" r="9" fill="#1aae39" opacity="0.85" />
+                </svg>
+              </div>
+              <span style={{ display: 'block', fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', color: 'var(--primary)', lineHeight: 1.1, marginBottom: 12 }}>Growing together</span>
+              <div className="cs-result-l">Transformed a junior team into a high-functioning unit capable of navigating enterprise complexity.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>PROCESS IMPLEMENTATION</div>
+              <div style={{ height: 96, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 12 }}>
+                <svg width="160" height="72" viewBox="0 0 160 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="One person speaking and another listening" style={{ display: 'block' }}>
+                  {/* Speaker on the left */}
+                  <circle cx="32" cy="20" r="11" fill="var(--brand-mint-700, #1aae39)" />
+                  <path d="M12 64 C 12 42, 52 42, 52 64 Z" fill="var(--brand-mint-700, #1aae39)" />
+                  {/* Speech waves leaving the speaker */}
+                  <path d="M58 24 C 64 24, 64 34, 58 34" stroke="#5a6b62" strokeWidth="1.75" strokeLinecap="round" fill="none" />
+                  <path d="M66 20 C 76 20, 76 38, 66 38" stroke="#5a6b62" strokeWidth="1.75" strokeLinecap="round" fill="none" />
+                  <path d="M74 16 C 88 16, 88 42, 74 42" stroke="#5a6b62" strokeWidth="1.75" strokeLinecap="round" fill="none" opacity="0.5" />
+                  {/* Listener on the right */}
+                  <circle cx="120" cy="22" r="11" fill="#5645d4" />
+                  <path d="M100 64 C 100 44, 140 44, 140 64 Z" fill="#5645d4" />
+                </svg>
+              </div>
+              <span style={{ display: 'block', fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', color: 'var(--primary)', lineHeight: 1.1, marginBottom: 12 }}>Listening to our users</span>
+              <div className="cs-result-l">Successfully integrated Sponsor Users into the workflow, ensuring the roadmap was driven by actual client pain points rather than assumptions.</div>
+            </div>
+          </div>
+
+        </section>
+
+      </article>
+
+      <section id="reflections" style={{ background: 'var(--brand-navy)', color: '#fff', padding: '88px 40px 96px', marginTop: 0 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+
+          <span className="eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Lessons Learned</span>
+          <h2 style={{ color: '#fff', maxWidth: 820, fontSize: 44, fontWeight: 600, letterSpacing: '-0.8px', lineHeight: 1.1, margin: '12px 0 20px' }}>Lessons learned: Designing the "system" behind the design.</h2>
+          <p style={{ color: 'rgba(255,255,255,0.78)', fontSize: 18, lineHeight: 1.55, maxWidth: 760, margin: 0 }}>This project was a masterclass in designing the "system" behind the design. As a leader, my biggest wins weren't just in the pixels, but in the organizational shifts.</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 56 }}>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>01 — Operations</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Establishing Cadence.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Introduced stand-up rituals and file-naming standards that reduced "work about work."</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>02 — Alignment</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Stakeholder Partnership.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Learned to navigate the delicate balance of engineering constraints and business goals using IBM Hills (user-centric outcomes).</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>03 — Team</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>The "Green" Team Advantage.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>I learned that a junior team's greatest asset is curiosity. By providing the right framework (Design Thinking), I was able to turn that curiosity into a disciplined design practice.</div>
+            </div>
+          </div>
+
+          <a className="cs-next" href="index.html" style={{ marginTop: 56, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff' }}>
+            <div>
+              <div className="cs-next-eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Back to all work</div>
+              <h3 style={{ color: '#fff' }}>See all case studies →</h3>
+            </div>
+            <div className="cs-next-arrow" style={{ color: '#fff' }}>→</div>
+          </a>
+
+        </div>
+      </section>
+
+      <Footer />
+    </div>);}ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

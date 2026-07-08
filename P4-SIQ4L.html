@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBM Newcastle — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { useState, useEffect } = React;
+
+const SECTIONS = [
+{ id: 'overview', label: 'Overview' },
+{ id: 'opportunity', label: 'Opportunity' },
+{ id: 'process', label: 'Process' },
+{ id: 'delivery', label: 'The Solution' },
+{ id: 'results', label: 'Results' },
+{ id: 'reflections', label: 'Lessons Learned' }];
+
+function SectionNav() {
+  const [active, setActive] = useState('overview');
+  useEffect(() => {
+    const onScroll = () => {
+      let cur = 'overview';
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top <= 120) cur = s.id;
+      }
+      setActive(cur);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div className="cs-section-nav">
+      <div className="cs-section-nav-inner">
+        {SECTIONS.map((s) =>
+        <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'active' : ''}>{s.label}</a>
+        )}
+      </div>
+    </div>);
+}
+
+function StickyDots({ count = 6 }) {
+  const dots = Array.from({ length: count }, (_, i) => i);
+  const colors = ['var(--card-tint-mint)', 'var(--card-tint-sky)', 'var(--card-tint-lavender)', 'var(--card-tint-peach)', 'var(--card-tint-mint)', 'var(--card-tint-sky)'];
+  return (
+    <div className="cs-hero-dots">
+      {dots.map((i) => <span key={i} className="cs-hero-dot" style={{ background: colors[i % colors.length] }} />)}
+    </div>);
+}
+
+function App() {
+  return (
+    <div>
+      <Nav active="case-studies" />
+
+      <section className="cs-hero">
+        <div className="cs-hero-inner">
+          <a className="cs-hero-back" href="index.html">← All case studies</a>
+          <h1>Enterprise Power. Legal Simplicity.
+</h1>
+          <p className="cs-hero-sub">Directing a Two-Year Strategic Evolution from On-Premise to the Cloud
+</p>
+          <div className="cs-hero-meta">
+            <div>Year<strong>2015 – 2016</strong></div>
+            <div>Role<strong>Senior Design Team Lead & Manager</strong></div>
+            <div>Scope<strong>Enterprise SaaS redesign</strong></div>
+            <div>Outcome<strong>Unified two personas, one platform</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ background: 'var(--brand-navy)', padding: '0 40px 80px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', borderRadius: 12, overflow: 'hidden', boxShadow: 'var(--shadow-3)', border: '1px solid rgba(255,255,255,0.08)', background: '#fff' }}>
+          <img src="assets/siq4l-dashboard.jpg" alt="IBM Newcastle matter dashboard" style={{ width: '100%', display: 'block' }} />
+        </div>
+      </div>
+
+      <SectionNav />
+
+      <article className="cs-body" style={{ fontWeight: 500 }}>
+
+        <section id="overview" className="cs-block">
+          <span className="eyebrow">Overview</span>
+          <h2>An e-discovery tool that legal teams could trust under pressure.</h2>
+
+          <div style={{ background: 'var(--card-tint-peach)', borderRadius: 12, padding: '28px 32px', margin: '24px 0 32px', display: 'grid', gridTemplateColumns: '180px 1fr', gap: 32, alignItems: 'start' }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 6 }}>MY ROLE</div>
+              <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.2px', color: 'var(--ink)', lineHeight: 1.3 }}>Senior Design Team Lead and Manager
+
+</div>
+              <div style={{ fontSize: 13, color: 'var(--charcoal)', marginTop: 4 }}>IBM StoredIQ for Legal</div>
+            </div>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--ink)' }}>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Led end-to-end design for the Newcastle release — reimagining IBM's e-discovery platform for legal teams working under deposition pressure.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Unified two historically siloed personas — paralegals and technical data collectors — inside a single shared command center.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Directed the team across both on-prem and cloud delivery tracks, balancing long-term enterprise stability with high-frequency cloud release cadence.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Anchored the team in deep paralegal research, prioritizing data defensibility and cognitive load reduction over surface-level UI polish.</span></li>
+            </ul>
+          </div>
+          <p>Over a two-year period, I directed the design evolution of the StoredIQ ecosystem. My focus was on technical excellence and cross-functional alignment:</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 32 }}>
+            <div style={{ background: 'var(--card-tint-sky)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0a4f8a' }}>BUSINESS STRATEGY</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Dual-track design roadmap</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Orchestrated parallel roadmaps for both On-Premise (v2.0.3) and Cloud (IBM eDiscovery on the Cloud) offerings — two release cadences, one coherent product story.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-mint)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0f5d2c' }}>Design Quality</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Defensibility by design</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Ensuring “defensibility by design”—every interaction had to be auditable to meet strict legal standards.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-lavender)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--brand-purple-800)' }}>Design Thinking</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Bridging two personas</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Facilitating workshops between Legal stakeholders (Paralegals) and IT (Data Collectors) to bridge the “language gap” between the two personas.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="opportunity" className="cs-block">
+          <span className="eyebrow">Opportunity</span>
+          <h2>How might we make data discovery, custodian notification, and legal holds seamless and defensible for compliance teams? 
+</h2>
+          <p>The eDiscovery process is notoriously fragmented, involving high-stakes data silos and immense legal risk. Our challenge was: How might we make data discovery, custodian notification, and legal holds seamless and defensible for compliance teams? We needed to replace a manual, error-prone workflow with a unified digital command center.</p>
+          <div className="cs-figure" style={{ margin: '32px 0 8px' }}>
+            <img src="assets/siq4l-legacy-toyota.png" alt="A Toyota paralegal using the legacy IBM Atlas e-discovery interface across two monitors" style={{ width: '100%', display: 'block', borderRadius: 8, border: '1px solid var(--hairline)' }} />
+            <div className="cs-figure-cap">A paralegal at Toyota running the legacy Atlas UI alongside Outlook — typical field setup. Three-line table rows, modal-on-modal dialogs, and acronym-heavy column headers were the baseline experience for work that decides litigation outcomes.</div>
+          </div>
+        </section>
+
+        <section id="process" className="cs-block">
+          <span className="eyebrow">Process</span>
+          <h2>We sent the team to where the work actually happens.</h2>
+          <p>Enterprise legal software is rarely demoed by the people who use it most. I directed the team to embed with paralegals at three customers — Toyota, a global bank, and a pharmaceutical client — over a two-week field study, observing real matter work instead of scripted demos. I set the research questions, brokered the customer access through Sales and Support leadership, and ran the synthesis sessions when the team came back. The pattern they surfaced was consistent: users kept their own spreadsheets to track what the system already knew, because they couldn't trust the system to surface it.</p>
+
+          <h3 style={{ marginTop: 40, marginBottom: 8 }}>Field research with the people doing the work</h3>
+          <p>The team brought back the moment that reframed the project: a paralegal scanning four monitors just to confirm whether one custodian had acknowledged a hold. I used that finding to refocus the team and stakeholders — the job wasn't to redesign forms, it was to give these users a single trustworthy place to see matter state.</p>
+
+          <h3 style={{ marginTop: 56, marginBottom: 8 }}>Paper prototyping before pixels</h3>
+          <p>Before greenlighting any high-fidelity work, I had the team test flows on paper with eight users across three customers. Paper let them iterate three flow variants in a single afternoon and see immediately which mental model fit. I reviewed the sessions and used the sticky-note labels users wrote themselves to settle the IA debates the design team had been having for weeks.</p>
+          <div className="cs-figure" style={{ margin: '24px 0' }}>
+            <img src="assets/siq4l-usertest.jpg" alt="A paralegal walking through a paper prototype of the redesigned hold flow, with pink sticky notes labeling each screen" style={{ width: '100%', display: 'block', borderRadius: 8, border: '1px solid var(--hairline)' }} />
+            <div className="cs-figure-cap">Paper prototype testing run by the team with a paralegal customer. Pink sticky notes capture the screen names users assigned themselves — the language that ended up in the shipped IA.</div>
+          </div>
+        </section>
+
+        <section id="delivery" className="cs-block">
+          <span className="eyebrow">The Solution</span>
+          <h2>An End-to-End Compliance Platform
+</h2>
+          <p>We built a streamlined experience that transformed a "costly collection" model into a "data-first" intelligence model.</p>
+          <h3 style={{ margin: '32px 0 16px', fontSize: 22, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Key Pillars of the Experience</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, margin: '0 0 24px' }}>
+            <div style={{ padding: 28, background: 'var(--card-tint-mint)', borderRadius: 12, borderLeft: '3px solid var(--brand-mint-700, #1aae39)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>AUTOMATED CUSTODIAN TRACKING</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>A simplified UX for creating notifications, automated follow-ups, and real-time matter management.</p>
+            </div>
+            <div style={{ padding: 28, background: 'var(--card-tint-sky)', borderRadius: 12, borderLeft: '3px solid #0a4f8a' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>VISUAL DATA IDENTIFICATION</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>We introduced data visualizations that allowed Legal and IT teams to refine data before collection, significantly reducing costs.</p>
+            </div>
+            <div style={{ padding: 28, background: 'var(--card-tint-lavender)', borderRadius: 12, borderLeft: '3px solid var(--primary)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 10 }}>AUDITABLE PRESERVATION</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--ink)' }}>Built-in transparency tools to track collection status and export requests, providing a clear “paper trail” for legal exceptions.</p>
+            </div>
+          </div>
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <img src="assets/siq4l-dashboard.jpg" alt="The Newcastle matter dashboard with a status donut, four counters, and a list of notices" style={{ width: '100%', display: 'block', borderRadius: 8, border: '1px solid var(--hairline)' }} />
+            <div className="cs-figure-cap">Matter dashboard. The donut visualizes the 806-custodian state distribution; the four-counter row makes attention items unmissable. Notices below show progress bars and last-modified timestamps so paralegals can spot a stalled hold without opening it.</div>
+          </div>
+          <div className="cs-figure" style={{ marginTop: 24 }}>
+            <img src="assets/siq4l-data-request.png" alt="The Newcastle new data request flow, with criteria, custodians, and comments tabs and grouped checkboxes for data sources, date range, and file types" style={{ width: '100%', display: 'block', borderRadius: 8, border: '1px solid var(--hairline)' }} />
+            <div className="cs-figure-cap">New data request — the most complex flow in the product, redesigned as a guided three-step structure (Criteria, Custodians, Comments). Inline help text explains the consequence of each choice in language the legal team owns.</div>
+          </div>
+        </section>
+
+        <section id="results" className="cs-block">
+          <span className="eyebrow">Results</span>
+          <h2>A platform paralegals trusted enough to put down their spreadsheets.</h2>
+          <p>By establishing a clear governance framework, we transformed how internal teams should interact with data.</p>
+
+          <figure style={{ margin: '40px 0', padding: '36px 40px', background: 'var(--card-tint-mint)', borderRadius: 12, borderLeft: '4px solid var(--brand-mint-700, #1aae39)' }}>
+            <blockquote style={{ margin: 0, fontSize: 22, lineHeight: 1.45, fontWeight: 500, color: 'var(--ink)', letterSpacing: '-0.2px' }}>
+              "We would put everything on hold… now we have cut it to 5.8% data, which is a significant reduction in storage. We can archive, purge and comply with policies and audits — and save money."
+            </blockquote>
+            <figcaption style={{ marginTop: 20, fontSize: 13, fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--steel)' }}>
+              Information Services Consultant · J.B. Hunt Transport, Inc.
+            </figcaption>
+          </figure>
+          <div className="cs-results-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 12 }}>On-Premise Excellence</div>
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true" style={{ display: 'block', marginBottom: 14 }}>
+                <rect x="3" y="7" width="22" height="14" rx="2" stroke="var(--primary)" strokeWidth="1.6" />
+                <line x1="3" y1="11" x2="25" y2="11" stroke="var(--primary)" strokeWidth="1.6" />
+                <circle cx="6" cy="9" r="0.8" fill="var(--primary)" />
+                <circle cx="8.5" cy="9" r="0.8" fill="var(--primary)" />
+                <line x1="7" y1="15" x2="15" y2="15" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="7" y1="18" x2="12" y2="18" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: 'var(--primary)', lineHeight: 1.2, marginBottom: 12 }}>StoredIQ for Legal v2.0.3 shipped.</span>
+              <div className="cs-result-l">Successfully launched the on-prem flagship after multiple iterative release cycles — the foundation that customers run their compliance work on.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 12 }}>Cloud Innovation</div>
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true" style={{ display: 'block', marginBottom: 14 }}>
+                <path d="M8 18a4 4 0 010-8 6 6 0 0111.7 1.5A4.5 4.5 0 0119.5 18H8z" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M14 14v6" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M11.5 17.5L14 20l2.5-2.5" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: 'var(--primary)', lineHeight: 1.2, marginBottom: 12 }}>IBM eDiscovery on the Cloud.</span>
+              <div className="cs-result-l">Simultaneously launched the sister cloud product, marking a strategic shift in how IBM delivers legal tools — same product DNA, modern delivery model.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 12 }}>Stakeholder Alignment</div>
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true" style={{ display: 'block', marginBottom: 14 }}>
+                <circle cx="9" cy="10" r="3" stroke="var(--primary)" strokeWidth="1.6" />
+                <circle cx="19" cy="10" r="3" stroke="var(--primary)" strokeWidth="1.6" />
+                <path d="M4 21c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M14 21c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M11 10h6" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: 'var(--primary)', lineHeight: 1.2, marginBottom: 12 }}>Two personas, one workflow.</span>
+              <div className="cs-result-l">Unified the workflows of two historically siloed personas — the legal professional and the technical data collector — inside a single shared command center.</div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+
+      <section id="reflections" style={{ background: 'var(--brand-navy)', color: '#fff', padding: '88px 40px 96px', marginTop: 0 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+
+          <span className="eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Lessons Learned</span>
+          <h2 style={{ color: '#fff', maxWidth: 820, fontSize: 44, fontWeight: 600, letterSpacing: '-0.8px', lineHeight: 1.1, margin: '12px 0 20px' }}>Lessons learned: An "architecture of trust."
+          </h2>
+          <p style={{ color: 'rgba(255,255,255,0.78)', fontSize: 18, lineHeight: 1.55, maxWidth: 760, margin: 0 }}>This project was a deep dive into the architecture of trust. My team and I walked away with three major strategic insights.</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 56 }}>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>01 — Environment-Specific UX</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Two mentalities, one platform.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>We learned that "on-prem" and "cloud" aren't just technical differences — they require different design mentalities. On-prem requires a long-term, stable mission; cloud requires a high-frequency, agile release mindset.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>02 — The Value of "Good Data"</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Defensibility over flashy.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Designing for legal stakeholders taught us that data accuracy is more than a feature — it's a requirement for justice. We learned to prioritize "defensibility" over "flashy" UI.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>03 — Persona Empathy</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>From feature-building to problem-solving.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>By deeply researching the pain points of paralegals, we moved beyond "feature building" and started "problem-solving," resulting in a tool that truly reduced their daily cognitive load.</div>
+            </div>
+          </div>
+
+          <a className="cs-next" href="index.html" style={{ marginTop: 56, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff' }}>
+            <div>
+              <div className="cs-next-eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Back to all work</div>
+              <h3 style={{ color: '#fff' }}>See all case studies →</h3>
+            </div>
+            <div className="cs-next-arrow" style={{ color: '#fff' }}>→</div>
+          </a>
+
+        </div>
+      </section>
+
+
+      <Footer />
+    </div>);}ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
+</content>
+<parameter name="asset">SIQ4L Case Study

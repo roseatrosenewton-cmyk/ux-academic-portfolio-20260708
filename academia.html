@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academia Work — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  .analog-hero {
+    background: var(--card-tint-sky);
+    padding: 96px 40px 64px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .analog-hero-inner { max-width: 1080px; margin: 0 auto; }
+  .analog-hero h1 {
+    font-size: 72px; font-weight: 600; line-height: 1.02; letter-spacing: -2px;
+    margin: 16px 0 24px; color: var(--ink);
+  }
+  .analog-hero p { font-size: 18px; color: var(--charcoal); line-height: 1.55; max-width: 620px; margin: 0; }
+
+  .analog-grid {
+    max-width: 1120px; margin: 0 auto; padding: 80px 40px 120px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  }
+  .analog-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex; flex-direction: column;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .analog-card,
+  .analog-card:hover { text-decoration: none; }
+  .analog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .analog-card[aria-disabled="true"] { opacity: 0.85; cursor: default; }
+  .analog-card[aria-disabled="true"]:hover { transform: none; box-shadow: var(--shadow-1); }
+
+  .analog-card-art {
+    aspect-ratio: 4/3;
+    display: grid; place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .analog-card-art.teaching { background: var(--card-tint-sky); }
+  .analog-card-art.research { background: var(--card-tint-lavender); }
+  .analog-card-art.speaking { background: var(--card-tint-mint); }
+  .analog-card-art.has-photo { background: #0c0c0c; padding: 0; }
+  .analog-card-art.has-photo > img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Placeholder glyph for cards without a photo yet */
+  .aca-glyph {
+    width: 64px; height: 64px; opacity: 0.5;
+  }
+
+  .analog-card-body { padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+  .analog-card-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--steel);
+    display: flex; align-items: center; gap: 8px;
+  }
+  [data-theme="dark"] .analog-card-eyebrow { color: #c9c4ba; }
+  [data-theme="dark"] .analog-hero .eyebrow { color: var(--brand-purple-300) !important; }
+  .analog-card h3 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.15; }
+  .analog-card p { margin: 0; color: var(--charcoal); font-size: 15px; line-height: 1.55; }
+  .analog-card-foot {
+    margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--slate);
+  }
+  .analog-card-foot .arrow { font-size: 18px; color: var(--ink); }
+  .analog-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .analog-status.live { background: var(--card-tint-mint); color: #0f5d2c; }
+  .analog-status.soon { background: var(--card-tint-yellow); color: var(--brand-brown); }
+  [data-theme="dark"] .analog-status.live { background: rgba(26, 174, 57, 0.18); color: #7fd99a; }
+  [data-theme="dark"] .analog-status.soon { background: rgba(245, 215, 94, 0.16); color: var(--brand-yellow); }
+
+  @media (max-width: 1024px) {
+    .analog-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .analog-grid { grid-template-columns: 1fr; padding: 56px 24px 96px; }
+    .analog-hero { padding: 72px 24px 48px; }
+    .analog-hero h1 { font-size: 52px; }
+  }
+</style>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+function Glyph({ kind }) {
+  const common = { fill: 'none', stroke: 'var(--primary)', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  if (kind === 'teaching') {
+    return (
+      <svg className="aca-glyph" viewBox="0 0 48 48" {...common} aria-hidden="true">
+        <path d="M4 16 L24 8 L44 16 L24 24 Z" />
+        <path d="M12 20 v9 c0 3 24 3 24 0 v-9" />
+        <line x1="44" y1="16" x2="44" y2="26" />
+      </svg>);
+  }
+  if (kind === 'research') {
+    return (
+      <svg className="aca-glyph" viewBox="0 0 48 48" {...common} aria-hidden="true">
+        <circle cx="21" cy="21" r="13" />
+        <line x1="30" y1="30" x2="42" y2="42" />
+      </svg>);
+  }
+  return (
+    <svg className="aca-glyph" viewBox="0 0 48 48" {...common} aria-hidden="true">
+      <rect x="16" y="6" width="16" height="24" rx="8" />
+      <path d="M10 24 c0 8 6 12 14 12 s14 -4 14 -12" />
+      <line x1="24" y1="36" x2="24" y2="44" />
+      <line x1="16" y1="44" x2="32" y2="44" />
+    </svg>);
+}
+
+function App() {
+  return (
+    <div>
+      <Nav active="academia" />
+
+      <section className="analog-hero">
+        <div className="analog-hero-inner">
+          <span className="eyebrow" style={{ color: 'var(--primary)' }}>ACADEMIA · 14 YEARS TEACHING</span>
+          <h1>Academia work.</h1>
+          <p>Fourteen years teaching design — typography, portfolio reviews, and the next generation of practitioners. Teaching keeps the craft honest: you can't hand-wave a principle you have to explain to a room of students.</p>
+        </div>
+      </section>
+
+      <div className="analog-grid">
+
+        <a className="analog-card" href="teaching.html">
+          <div className="analog-card-art teaching has-photo">
+            <img src="media/teaching/rose-teaching-card.jpg" alt="Rose teaching a design class — critiquing student work in a studio" style={{ objectPosition: '78% 42%' }} />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Teaching · Curriculum</div>
+            <h3>Teaching &amp; curriculum</h3>
+            <p>Courses in typography and design fundamentals — building syllabi, critique culture, and the studio rituals students carry into their careers.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status live">View work</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a className="analog-card" href="research.html">
+          <div className="analog-card-art research has-photo" style={{ background: '#f0eeec' }}>
+            <img src="media/teaching/ladies-of-letterpress.jpg" alt="Ladies of Letterpress book cover" style={{ objectFit: 'contain' }} />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Research · Writing</div>
+            <h3>Research &amp; writing</h3>
+            <p>Design research and published work.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status live">View work</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a className="analog-card" href="#" aria-disabled="true" onClick={(e) => e.preventDefault()}>
+          <div className="analog-card-art speaking has-photo">
+            <img src="media/teaching/speaking-workshops.jpg" alt="Large group photo of students and mentors at a design conference" />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Speaking · Workshops</div>
+            <h3>Speaking &amp; workshops</h3>
+            <p>Portfolio reviews, guest lectures, AIGA events, and career camps — meeting students and early-career designers where they are.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status soon">Coming soon</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+
+      <Footer />
+    </div>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

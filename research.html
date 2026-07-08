@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research &amp; Writing — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  .rw-pubs { max-width: 1120px; margin: 0 auto; padding: 72px 40px 120px; }
+  .rw-pubs h2 {
+    font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--steel); margin: 0 0 28px;
+  }
+  .rw-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .rw-pub {
+    padding: 20px 0; border-top: 1px solid var(--hairline);
+    font-size: 15px; line-height: 1.55; color: var(--charcoal);
+  }
+  .rw-pub .rw-title { font-weight: 600; color: var(--ink); }
+  .rw-pub .rw-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+    color: var(--primary); background: var(--card-tint-sky);
+    border-radius: 9999px; padding: 2px 10px;
+  }
+  [data-theme="dark"] .rw-pub .rw-tag { background: rgba(86,69,212,0.22); color: var(--brand-purple-300); }
+  @media (max-width: 900px) {
+    .rw-list { grid-template-columns: 1fr; gap: 0; }
+    .rw-pubs { padding: 56px 24px 96px; }
+  }
+</style>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+const PUBS = [
+  { by: 'Thomas, Kseniya and White, Jessica. (2015).', title: 'Ladies of Letterpress: A Gallery of Prints with 84 Removable Posters.', src: 'New York: Princeton Architectural Press.', tag: 'Selected' },
+  { by: 'Newton, R. and Powney, S. (2013).', title: 'Tactile Impression: The Reemergence of Craft Through Letterpress in a Typographic Design Curriculum.', src: 'AIGA National Design Conference: Head Heart Hand Education Forum, Minneapolis, Minnesota.', tag: 'Refereed' },
+  { by: 'Newton, R. (2013).', title: 'Social Media as a Vehicle to Enhance Design Thesis Research.', src: 'Design Principles and Practices: An International Journal, Volume 6, Issue 4, September 2013. Champaign: Common Ground Publishing.', tag: 'Refereed' },
+  { by: 'Gomez-Palacio, Bryony and Vit, Armin. (2013).', title: 'UnderConsideration 2012/2013 FPO Awards Book.', src: 'Work featured.', tag: 'Refereed' },
+  { by: 'Mise, Brandon. (2013).', title: 'Adventures in Letterpress.', src: 'LPK London. Chronicle Books.', tag: 'Selected' },
+  { by: 'Newton, R. and Wright, M. (2011).', title: 'Reimagining the Dialogue Between User and Designer.', src: '2011 UCDA Design Education Summit Proceedings. Smyrna: University & College Designers Association (UCDA).', tag: 'Refereed' },
+  { by: 'Newton, R. (2010).', title: 'Critique 2.0: Embracing the Technological Shift to Reach Out to the Immediacy Generation.', src: 'In B. Cope & M. Kalantzis (Eds.), Design Principles and Practices: An International Journal, Volume 4, Issue 4, July 2010. Champaign: Common Ground Publishing.', tag: 'Refereed' },
+  { by: 'Newton, R. (2010).', title: 'Typography Spotter Cards.', src: 'TypeCon2010: Babel Conference Educational Forum Proceedings. Los Angeles, CA.', tag: 'Refereed' },
+  { by: 'Newton, R. (2009).', title: 'Blazing Trails: Exploration and Observation to Enhance Design Research.', src: '2009 UCDA Design Education Summit Proceedings. Smyrna: University & College Designers Association (UCDA).', tag: 'Refereed' },
+];
+
+function App() {
+  return (
+    <div>
+      <Nav active="academia" />
+
+      <section className="lp-hero" style={{ background: 'var(--card-tint-sky)' }}>
+        <div className="lp-hero-inner">
+          <a href="academia.html" className="lp-hero-back" style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--primary)', textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>← All academia work</a>
+          <div>
+            <span className="eyebrow" style={{ color: 'var(--primary)' }}>Academia</span>
+            <h1 style={{ marginTop: 16 }}>Research &amp; writing.</h1>
+            <p>Peer-reviewed papers, conference proceedings, and published work on design pedagogy, letterpress, and the shifting relationship between designers, users, and technology.</p>
+            <div className="lp-hero-meta">
+              <div>Focus<strong>Design pedagogy &amp; craft</strong></div>
+            </div>
+          </div>
+          <div className="lp-block lp-photo-bleed" style={{ overflow: 'hidden', background: '#f0eeec' }}>
+            <img src="media/teaching/ladies-of-letterpress.jpg" alt="Ladies of Letterpress book cover" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+          </div>
+        </div>
+      </section>
+
+      <section className="rw-pubs">
+        <h2>Selected publications</h2>
+        <div className="rw-list">
+          {PUBS.map((p, i) => (
+            <div className="rw-pub" key={i}>
+              {p.by} <span className="rw-title">{p.title}</span> {p.src}
+              {p.tag && <span className="rw-tag">{p.tag}</span>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Footer />
+    </div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

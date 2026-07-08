@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterpress — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<style>
+.lp-piece { cursor: pointer; transition: transform 200ms ease, box-shadow 200ms ease; position: relative; }
+.lp-piece:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.lp-piece.expanded {
+  grid-column: 1 / -1 !important;
+  min-height: 0 !important;
+  cursor: default;
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+}
+.lp-piece.expanded:hover { transform: none; box-shadow: var(--shadow-2); }
+.lp-piece.expanded .lp-piece-art { min-height: 480px; }
+.lp-piece.expanded .lp-piece-cap {
+  border-top: none; border-left: 1px solid var(--hairline);
+  padding: 40px 44px; display: flex; flex-direction: column; gap: 18px;
+  background: var(--surface, #fff); justify-content: flex-start;
+}
+.lp-piece.expanded .lp-piece-cap-l { font-size: 28px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.15; color: var(--ink); }
+.lp-piece.expanded .lp-piece-cap-r { font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--steel); }
+.lp-piece.expanded .lp-piece-detail-text {
+  font-size: 15px; line-height: 1.6; color: var(--charcoal);
+  padding-top: 18px; border-top: 1px solid var(--hairline);
+  display: block;
+}
+.lp-piece-detail-text { display: none; }
+.lp-piece.expanded .lp-piece-art.lp-photo-bleed { padding: 0; }
+.lp-photo-bleed { padding: 0 !important; }
+.lp-photo-bleed > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-gallery {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline);
+}
+.lp-gallery > figure { margin: 0; aspect-ratio: 1/1; overflow: hidden; border-radius: 4px; background: #efeae0; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, outline-color 160ms ease; outline: 2px solid transparent; outline-offset: 2px; }
+.lp-gallery > figure:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.lp-gallery > figure.is-active { outline-color: var(--brand-pink-deep); }
+.lp-gallery > figure > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-piece:not(.expanded) .lp-gallery { display: none; }
+@media (max-width: 720px) {
+  .lp-gallery { grid-template-columns: repeat(3, 1fr); }
+}
+.lp-close {
+  position: absolute; top: 14px; right: 16px; width: 34px; height: 34px;
+  border-radius: 50%; background: rgba(255,255,255,0.92); border: 1px solid var(--hairline);
+  display: grid; place-items: center; cursor: pointer; font-size: 20px; color: var(--ink);
+  z-index: 5; line-height: 1; padding: 0;
+}
+.lp-close:hover { background: #fff; }
+@media (max-width: 720px) {
+  .lp-piece.expanded { grid-template-columns: 1fr; }
+  .lp-piece.expanded .lp-piece-cap { border-left: none; border-top: 1px solid var(--hairline); padding: 28px 24px; }
+}
+</style>
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+function App() {
+  const [exp, setExp] = useState(null);
+  useEffect(() => {
+    const grid = document.querySelector('.lp-grid');
+    if (!grid) return;
+    grid.querySelectorAll('.lp-piece').forEach((p, i) => {if (!p.dataset.id) p.dataset.id = 'p' + i;});
+    const onClick = (e) => {
+      if (e.target.closest('.lp-close')) {setExp(null);return;}
+      const thumbFig = e.target.closest('.lp-gallery figure');
+      if (thumbFig) {
+        const card = thumbFig.closest('.lp-piece');
+        const thumbImg = thumbFig.querySelector('img');
+        const hero = card && card.querySelector('.lp-photo-bleed > img');
+        if (hero && thumbImg) {
+          hero.src = thumbImg.src;
+          hero.alt = thumbImg.alt;
+          thumbFig.parentElement.querySelectorAll('figure').forEach((f) => f.classList.toggle('is-active', f === thumbFig));
+        }
+        e.stopPropagation();
+        return;
+      }
+      const card = e.target.closest('.lp-piece');
+      if (!card || !grid.contains(card)) return;
+      const id = card.dataset.id;
+      setExp((prev) => prev === id ? null : id);
+    };
+    grid.addEventListener('click', onClick);
+    const onKey = (e) => {if (e.key === 'Escape') setExp(null);};
+    document.addEventListener('keydown', onKey);
+    return () => {grid.removeEventListener('click', onClick);document.removeEventListener('keydown', onKey);};
+  }, []);
+  useEffect(() => {
+    document.querySelectorAll('.lp-piece').forEach((p) => {
+      const isExp = p.dataset.id === exp;
+      p.classList.toggle('expanded', isExp);
+      let close = p.querySelector('.lp-close');
+      if (isExp && !close) {
+        close = document.createElement('button');
+        close.className = 'lp-close';
+        close.setAttribute('aria-label', 'Close');
+        close.textContent = '\u00d7';
+        p.appendChild(close);
+      } else if (!isExp && close) {close.remove();}
+    });
+  }, [exp]);
+  return (
+    <div>
+      <Nav active="letterpress" />
+
+      <section className="lp-hero">
+        <div className="lp-hero-inner">
+          <a href="analog.html" className="lp-hero-back" style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--brand-pink-deep)', textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>← All analog design work</a>
+          <div>
+            <span className="eyebrow" style={{ color: 'var(--brand-pink-deep)' }}>Analog Practice · 2012 — present</span>
+            <h1 style={{ marginTop: 16 }}>Letterpress.</h1>
+            <p>Pixels are easy to push around. Lead is not. After years of composing on a screen, I learned to set type by hand — wood, metal, and the occasional LEGO brick — and pull it on a Vandercook proof press. SET… LOCK… INK… PRESS. Hitting the print button on a keyboard cannot compare to the friction, tension, and pressure of the press kissing ink on paper.</p>
+            <div className="lp-hero-meta">
+              <div>Presses<strong>Vandercook No. 1 · C&amp;P Pilot</strong></div>
+              <div>Type<strong>Wood, foundry metal &amp; LEGO</strong></div>
+              <div>Selected<strong>FPO Awards · LGNE · POSTED</strong></div>
+            </div>
+          </div>
+          <div className="lp-block lp-photo-bleed" style={{ overflow: 'hidden' }}>
+            <img src="media/letterpress/fordamnsure_form.jpg" alt="Locked-up wood and metal type forme on a Vandercook press bed" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          </div>
+        </div>
+      </section>
+
+      <div className="lp-grid">
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/letterpress/soylent_person.jpg" alt="Heston No. 1 — Soylent Green poster, hand-printed in LEGO" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">Heston No. 1, 2 &amp; 3 — LEGO letterpress series</div>
+            <div className="lp-piece-cap-r">3-poster ed. · 20×15in · 2012</div>
+            <div className="lp-piece-detail-text">Heston No. 1, No. 2 and No. 3 are a series of hand-printed letterpress posters composed entirely of LEGO pieces and pulled on a Vandercook No. 1 Proof Press. The phrases are "html-ed" quotes from the Charlton Heston films <em>Soylent Green</em>, <em>Planet of the Apes</em> and <em>The Ten Commandments</em> — set with literal markup tags wrapping the words the way the films make you hear them. Hand-inked limited edition. Oil ink on Reich Paper Savoy, Brilliant White 118# cover. 20″ × 15″.<br /><br /><strong>Awards.</strong> Selected for the UnderConsideration 2012–2013 FPO Awards, and shown in the Letterpress Guild of New England 30th Anniversary Broadside Exhibition at the Arsenal Center for the Arts, Boston (juried group show, national scope).
+              <div className="lp-gallery">
+                <figure><img src="media/letterpress/soylent_person.jpg" alt="Soylent Green — finished poster" /></figure>
+                <figure><img src="media/letterpress/apes_person.jpg" alt="Damn Dirty Apes — finished poster" /></figure>
+                <figure><img src="media/letterpress/letmy_person.jpg" alt="Let My People Go — finished poster" /></figure>
+                <figure><img src="media/letterpress/soylent_multi.jpg" alt="Soylent Green — full edition laid out" /></figure>
+                <figure><img src="media/letterpress/soylent_press.jpg" alt="Soylent Green forme on the Vandercook cylinder" /></figure>
+                <figure><img src="media/letterpress/apes_press.jpg" alt="Damn Dirty Apes — overprint on the cylinder" /></figure>
+                <figure><img src="media/letterpress/soylent_roller.jpg" alt="Inking the Soylent Green forme" /></figure>
+                <figure><img src="media/letterpress/apes_roller.jpg" alt="Inking the Damn Dirty Apes forme" /></figure>
+                <figure><img src="media/letterpress/soylent_flatpress.jpg" alt="Soylent Green LEGO forme — flat-bed view" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/letterpress/fordamnsure_print.jpg" alt="ForeclosureDAMNSure — letterpress print on Lettra 110C" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">ForDAMNSure — letterpress print</div>
+            <div className="lp-piece-cap-r">Wood &amp; metal type · 12×18in · Vandercook No. 1</div>
+            <div className="lp-piece-detail-text">Oil ink on Lettra 110C, composed of wood and metal type, printed on a Vandercook No. 1 Proof Press. Size 12&quot; × 18&quot;. Recently selected for the exhibition <em>POSTED</em> at the Printmaking Center of New Jersey in Branchburg, NJ — a juried group show, national in scope.
+              <p style={{ marginTop: '14px' }}>SET… LOCK… INK… PRESS… The tactile nature of letterpress had me instantly mesmerized when I created my first print just a few years ago. After years of composing and creating design on screen, the transition to creating art and type with my hands has become a refreshing and exciting direction for my work. Building the physical lock-up has become almost as satisfying to me as the print itself. To feel the friction, tension, and pressure of metal and wood on paper is something I wish I had discovered earlier in my career. Hitting the print button on a keyboard cannot compare to the gratifying feeling when the press kisses ink on paper.</p>
+              <p style={{ marginTop: '14px' }}><strong>Exhibition:</strong> POSTED — Printmaking Center of New Jersey, Branchburg, NJ (juried, national).</p>
+              <div className="lp-gallery">
+                <figure><img src="media/letterpress/fordamnsure_print.jpg" alt="Finished ForeclosureDAMNSure print" /></figure>
+                <figure><img src="media/letterpress/fordamnsure_form.jpg" alt="Locked-up wood and metal type forme on the press bed" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lp-piece span-3 tall">
+          <div className="lp-piece-art lp-photo-bleed">
+            <img src="media/letterpress/rabbitears_print.jpg" alt="You are the foil to my rabbit ears — letterpress card" />
+          </div>
+          <div className="lp-piece-cap">
+            <div className="lp-piece-cap-l">You are the foil to my rabbit ears</div>
+            <div className="lp-piece-cap-r">Metal type · 20×15in · C&amp;P Pilot · 2012</div>
+            <div className="lp-piece-detail-text">Letterpress card printed for the <em>Mohawk Ladies of Letterpress Conference</em>, 2012. Oil ink on Mohawk paper, composed of metal type with a vintage TV cut, printed on a C&amp;P Pilot Press. Size 20&quot; × 15&quot;.
+              <div className="lp-gallery">
+                <figure><img src="media/letterpress/rabbitears_print.jpg" alt="Finished card — &quot;You are the foil to my rabbit ears&quot;" /></figure>
+                <figure><img src="media/letterpress/rabbitears_form.jpg" alt="Locked-up metal type and TV cut on the Pilot press bed" /></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <Footer />
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

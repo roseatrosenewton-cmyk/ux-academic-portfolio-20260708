@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchestrating Autonomy — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+
+
+
+const { useState, useEffect, useRef } = React;
+
+const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+function useInView(threshold = 0.35) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {if (e.isIntersecting) setInView(true);});
+    }, { threshold });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, inView];
+}
+
+function RiseUpMetric({ children, delay = 400 }) {
+  const [ref, inView] = useInView();
+  return (
+    <div ref={ref} className="cs-result-n" style={{ overflow: 'hidden', display: 'block', paddingBottom: 4 }}>
+      <span style={{ display: 'inline-block', transform: inView ? 'translateY(0)' : 'translateY(110%)', opacity: inView ? 1 : 0, transition: `transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 700ms ease ${delay}ms` }}>{children}</span>
+    </div>);
+}
+
+const SECTIONS = [
+{ id: 'overview', label: 'Overview' },
+{ id: 'opportunity', label: 'Opportunity' },
+{ id: 'solution', label: 'The Solution' },
+{ id: 'impact', label: 'Impact' },
+{ id: 'reflections', label: 'Lessons Learned' }];
+
+
+function SectionNav() {
+  const [active, setActive] = useState('overview');
+  useEffect(() => {
+    const onScroll = () => {
+      let cur = 'overview';
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top < 200) cur = s.id;
+      }
+      setActive(cur);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div className="cs-section-nav">
+      <div className="cs-section-nav-inner">
+        {SECTIONS.map((s) =>
+        <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'active' : ''}>{s.label}</a>
+        )}
+      </div>
+    </div>);
+}
+
+function App() {
+  return (
+    <div>
+      <Nav active="case-studies" />
+
+      <section className="cs-hero">
+        <div className="cs-hero-inner">
+          <a className="cs-hero-back" href="index.html">← All case studies</a>
+          <h1>Orchestrating Autonomy.</h1>
+          <p className="cs-hero-sub">Transforming Google's internal marketing ecosystem through Agentic AI.</p>
+          <div className="cs-hero-meta">
+            <div>Year<strong>2024 — 2026</strong></div>
+            <div>Role<strong>Staff UX IC · Design Leader &amp; Strategist</strong></div>
+            <div>Scope<strong>Service design &amp; Model Spec for Agentic Orchestration</strong></div>
+            <div>Outcome<strong>Orchestrating agents through an intelligence layer</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ background: 'var(--brand-navy)', padding: '0 40px 80px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', borderRadius: 12, overflow: 'hidden', boxShadow: 'var(--shadow-3)', border: '1px solid rgba(255,255,255,0.08)', background: '#fff' }}>
+          <img src="agentic-journey.png" alt="The Human + Agentic Journey — front-stage actors and actions, insights, and orchestration layers" style={{ width: '100%', display: 'block' }} />
+        </div>
+      </div>
+
+      <SectionNav />
+
+      <article className="cs-body" style={{ fontWeight: 500 }}>
+
+        <section id="overview" className="cs-block">
+          <span className="eyebrow">Overview</span>
+          <h2>From tool-based design to agent-based orchestration.</h2>
+
+          <div style={{ background: 'var(--card-tint-peach)', borderRadius: 12, padding: '28px 32px', margin: '24px 0 32px', display: 'grid', gridTemplateColumns: '180px 1fr', gap: 32, alignItems: 'start' }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 6 }}>My Role</div>
+              <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.2px', color: 'var(--ink)', lineHeight: 1.3 }}>Staff UX IC</div>
+              <div style={{ fontSize: 13, color: 'var(--charcoal)', marginTop: 4 }}>Google · Internal Marketing Tools</div>
+            </div>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--ink)' }}>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Led the design vision for AI Strategy and Governance across Google's internal marketing platforms.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Defined the foundational service design for Agentic Orchestration — enabling non-technical users to manage complex data models through high-trust, autonomous actors.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Introduced the "agents as actors" framework, reshaping the service design approach for UX, business partners, and stakeholders.</span></li>
+              <li style={{ display: 'flex', gap: 12 }}><span style={{ color: 'var(--primary)', flexShrink: 0 }}>•</span><span>Acted as the primary advocate for the user within a highly technical, "Zero Trust" infrastructure.</span></li>
+            </ul>
+          </div>
+          <p>Operating as a UX Staff IC, I navigated a "0 to 1" challenge: transitioning a fragmented landscape of legacy marketing tools into a unified, AI-driven ecosystem. The work pivoted the team's focus from UI components to behavioral logic — designing the rules and rituals that let autonomous agents act safely on behalf of users.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 32 }}>
+            <div style={{ background: 'var(--card-tint-sky)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0a4f8a' }}>SYSTEMS LEADERSHIP</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Tools to actors.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Managed the shift from "tool-based" design to "agent-based" orchestration across the marketing platform.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-mint)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#0f5d2c' }}>GUARDIANSHIP</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>The user's advocate.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Held the user's perspective steady inside a highly technical, "Zero Trust" infrastructure conversation.</p>
+            </div>
+            <div style={{ background: 'var(--card-tint-lavender)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--brand-purple-800)' }}>STRATEGY</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Governance as UX.</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Treated rigorous governance as the foundation of trust — the precondition for users adopting autonomous systems.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="opportunity" className="cs-block">
+          <span className="eyebrow">Opportunity</span>
+          <h2>How might we let autonomous agents execute business logic without sacrificing safety, predictability, or human oversight?</h2>
+          <p>Google's internal marketing operations were hampered by a suite of disconnected legacy tools. These systems demanded deep technical expertise, creating a bottleneck for marketers and operators. The emergence of Generative AI offered a path forward — but it introduced a high-stakes design problem: how do you give autonomous agents the authority to act on the business without losing the human checks that make the business trust them?</p>
+          <p>The opportunity wasn't to add another tool. It was to design the contract between humans and agents.</p>
+        </section>
+
+        <section id="solution" className="cs-block">
+          <span className="eyebrow">The Solution</span>
+          <h2>Designing the "Model Spec" — a service design framework for agents.</h2>
+          <p>I pivoted the design focus from UI components to behavioral logic. The core of the solution was the creation of a <strong>Model Spec</strong> — a standardized design framework for AI agents that defined how they show up, what they're allowed to do, and where humans step back in.</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 32 }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)' }}>ORCHESTRATION</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Agentic Orchestration</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Designed the mental model for "Self-Service Support" — where users delegate tasks to agents governed by strict business rules.</p>
+            </div>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)' }}>HITL</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Human in the Loop</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Built-in "friction points" where the system identifies high-risk decisions and surfaces them for human validation.</p>
+            </div>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', borderRadius: 12, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)' }}>ECOSYSTEM</div>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px', color: 'var(--ink)' }}>Unified Ecosystem</h3>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--charcoal)' }}>Replaced fragmented workflows with a cohesive interface — letting users leverage complex data models through natural, governed interactions.</p>
+            </div>
+          </div>
+
+          <div className="cs-figure" style={{ marginTop: 48 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff' }}>
+              <img src="agentic-journey.png" alt="The Human + Agentic Journey — front-stage actors and actions, insights, and orchestration layers" style={{ width: '100%', display: 'block' }} />
+            </div>
+            <div className="cs-figure-cap">The Human + Agentic Journey — the framework I introduced to map front-stage actors and actions, insight types, and the orchestration layer underneath: data, business logic, and the Model Spec itself (Brain · Voice · Borders).</div>
+          </div>
+
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff', position: 'relative' }}>
+              <img src="orchestrator-type.gif" alt="Orchestrator Marketing Overview dashboard with campaign creation flow" style={{ width: '100%', display: 'block' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <span style={{ fontSize: 'clamp(80px, 14vw, 180px)', fontWeight: 800, letterSpacing: '0.15em', color: 'rgba(86, 69, 212, 0.18)', border: '6px solid rgba(86, 69, 212, 0.22)', padding: '12px 36px', borderRadius: 8, transform: 'rotate(-18deg)', textTransform: 'uppercase', fontFamily: 'system-ui, -apple-system, sans-serif' }}>POC</span>
+              </div>
+            </div>
+            <div className="cs-figure-cap">POC: Marketing Overview — the dashboard entry point. Performance trends and active OKRs sit alongside a "Create New Campaign" form that triggers the orchestrator with governed inputs (channel, product, name).</div>
+          </div>
+
+          <div className="cs-figure" style={{ marginTop: 32 }}>
+            <div className="cs-figure-img" style={{ padding: 0, background: '#fff', position: 'relative' }}>
+              <img src="orchestrator-creative.gif" alt="AI Agent Orchestrator interface — workflow journey, active AI agents, and orchestration log" style={{ width: '100%', display: 'block' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <span style={{ fontSize: 'clamp(80px, 14vw, 180px)', fontWeight: 800, letterSpacing: '0.15em', color: 'rgba(86, 69, 212, 0.18)', border: '6px solid rgba(86, 69, 212, 0.22)', padding: '12px 36px', borderRadius: 8, transform: 'rotate(-18deg)', textTransform: 'uppercase', fontFamily: 'system-ui, -apple-system, sans-serif' }}>POC</span>
+              </div>
+            </div>
+            <div className="cs-figure-cap">POC: The Orchestrator in motion — a marketer steps through the workflow journey while AI agents (Creative Generation, Budget Optimization, Audience Refinement) act under governed business logic, with every decision surfaced in the Orchestration Log for human review.</div>
+          </div>
+        </section>
+
+        <section id="impact" className="cs-block">
+          <span className="eyebrow">Impact</span>
+          <h2>Scale through trust.</h2>
+          <p>By establishing a clear governance framework, we transformed how internal teams interact with data — and what they expect autonomous systems to do on their behalf.</p>
+
+          <div className="cs-results-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Operational Efficiency</div>
+              <RiseUpMetric>Self-service</RiseUpMetric>
+              <div className="cs-result-l">Automated workflows reduced manual intervention by letting the system handle routine orchestration end-to-end.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Systemic Trust</div>
+              <RiseUpMetric delay={550}>Predictable</RiseUpMetric>
+              <div className="cs-result-l">The Model Spec made AI interactions predictable and safe — the bar required for Google-scale marketing operations.</div>
+            </div>
+            <div className="cs-result">
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--steel)', marginBottom: 8 }}>Product Maturity</div>
+              <RiseUpMetric delay={700}>Intelligence layer</RiseUpMetric>
+              <div className="cs-result-l">Shifted the internal platform from a collection of utilities to a sophisticated intelligence layer marketers can delegate to.</div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+
+      <section id="reflections" style={{ background: 'var(--brand-navy)', color: '#fff', padding: '88px 40px 96px', marginTop: 0 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+
+          <span className="eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Lessons Learned</span>
+          <h2 style={{ color: '#fff', maxWidth: 820, fontSize: 44, fontWeight: 600, letterSpacing: '-0.8px', lineHeight: 1.1, margin: '12px 0 20px' }}>Designing systems of intelligence.</h2>
+          <p style={{ color: 'rgba(255,255,255,0.78)', fontSize: 18, lineHeight: 1.55, maxWidth: 760, margin: 0 }}>This project marked a significant evolution in a 20+ year design career — moving from screens and components into the rules and rituals that govern autonomous behavior.</p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 56 }}>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>01 — Practice</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>From pixels to logic.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>In the age of AI, the "interface" is often the underlying logic — and the constraints we deliberately place upon it.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>02 — Strategy</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Governance as UX.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Rigorous governance isn't a barrier to good UX. It's the foundation of the trust required for users to adopt autonomous systems at all.</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '32px 28px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', marginBottom: 12 }}>03 — Leadership</div>
+              <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.4px', color: '#fff', lineHeight: 1.2, marginBottom: 14 }}>Leading in ambiguity.</span>
+              <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)' }}>Leading a "0 to 1" AI initiative at Google reinforced an old conviction: translating abstract technical concepts into intuitive, human-centered strategy is the job.</div>
+            </div>
+          </div>
+
+          <a className="cs-next" href="P1-ibmcloudplatform.html" style={{ marginTop: 56, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', color: '#fff' }}>
+            <div>
+              <div className="cs-next-eyebrow" style={{ color: 'rgba(255,255,255,0.55)' }}>Next case study</div>
+              <h3 style={{ color: '#fff' }}>Enterprise Power. Platform Simplicity. →</h3>
+            </div>
+            <div className="cs-next-arrow" style={{ color: '#fff' }}>→</div>
+          </a>
+
+        </div>
+      </section>
+
+      <Footer />
+    </div>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

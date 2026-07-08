@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Preview — Rose Newton Portfolio</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: #1a1a1f; color: #f5f2ea; font-family: var(--font-sans, -apple-system, system-ui, sans-serif); }
+  .stage { min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; }
+  .panel { background: #121215; border-right: 1px solid rgba(255,255,255,0.08); padding: 28px 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .panel h1 { font-size: 17px; margin: 0 0 4px; font-weight: 600; letter-spacing: -0.3px; }
+  .panel .sub { font-size: 12px; color: rgba(255,255,255,0.5); margin: 0 0 28px; line-height: 1.5; }
+  .group-h { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 22px 0 8px; }
+  .opt { display: block; width: 100%; text-align: left; background: transparent; color: rgba(255,255,255,0.78); border: 0; padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13.5px; }
+  .opt:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .opt.active { background: rgba(255,150,200,0.16); color: #ffd1e6; }
+  .opt small { display: block; font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .opt.active small { color: rgba(255,209,230,0.7); }
+
+  .device-area { display: grid; place-items: center; padding: 48px 24px; position: relative; }
+  .device-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 40%, rgba(255,180,210,0.06), transparent 70%),
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(120,140,255,0.05), transparent 70%);
+  }
+  .device-wrap { position: relative; z-index: 1; }
+  .controls { position: absolute; top: 20px; right: 24px; display: flex; gap: 6px; z-index: 5; }
+  .ctrl { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .ctrl:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .ctrl.active { background: #fff; color: #111; border-color: #fff; }
+
+  .device-meta { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.4px; font-variant-numeric: tabular-nums; }
+  .device-meta b { color: rgba(255,255,255,0.7); font-weight: 600; }
+
+  @media (max-width: 880px) {
+    .stage { grid-template-columns: 1fr; }
+    .panel { position: relative; height: auto; border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px; }
+    .device-area { padding: 24px 12px 80px; }
+    .controls { position: relative; top: auto; right: auto; justify-content: center; margin: 0 auto 16px; }
+    .device-meta { position: relative; bottom: auto; left: auto; transform: none; margin-top: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const PAGES = [
+  { group: 'Site',         label: 'Home',                     path: 'index.html',             desc: 'Hero + case study grid' },
+  { group: 'Site',         label: 'About',                    path: 'about.html',             desc: 'Bio + experience' },
+  { group: 'Site',         label: 'Contact',                  path: 'contact.html',           desc: 'Email + channels' },
+  { group: 'Case Studies', label: 'IBM Cloud Platform',       path: 'P1-ibmcloudplatform.html', desc: 'Platform-scale design' },
+  { group: 'Case Studies', label: 'Galaxy → Box Relay',       path: 'P2-GalaxyBox.html',      desc: 'Partnership pivot' },
+  { group: 'Case Studies', label: 'IBM Navigator Mobile',     path: 'P3-Navigator.html',      desc: 'Mobile ECM' },
+  { group: 'Case Studies', label: 'StoredIQ for Legal',       path: 'P4-SIQ4L.html',          desc: 'E-discovery' },
+  { group: 'Case Studies', label: 'Agentic Marketing',        path: 'P5-Agentic.html',        desc: 'Agent orchestration' },
+  { group: 'Case Studies', label: 'Marketing Garage',         path: 'P6-MarketingGarage.html', desc: 'Google marketing hub' },
+  { group: 'Analog work',  label: 'Analog index',             path: 'analog.html',            desc: 'Letterpress + dimension' },
+  { group: 'Analog work',  label: 'Letterpress',              path: 'letterpress.html',       desc: 'Print pieces' },
+  { group: 'Analog work',  label: 'Dimension',                path: 'dimension.html',         desc: 'Sculptural work' },
+];
+
+// iPhone 15 Pro: 393x852 logical
+const DEVICES = [
+  { label: 'iPhone 15 Pro', w: 393, h: 852 },
+  { label: 'iPhone SE',     w: 375, h: 667 },
+  { label: 'Pixel 7',       w: 412, h: 915 },
+];
+
+function App() {
+  // initial page from URL hash
+  const initial = (() => {
+    const h = location.hash.replace(/^#/, '');
+    return PAGES.find(p => p.path === h) || PAGES[0];
+  })();
+  const [page, setPage] = useState(initial);
+  const [device, setDevice] = useState(DEVICES[0]);
+  const [dark, setDark] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    history.replaceState(null, '', '#' + page.path);
+  }, [page]);
+
+  // group pages
+  const groups = {};
+  PAGES.forEach(p => { (groups[p.group] = groups[p.group] || []).push(p); });
+
+  return (
+    <div className="stage">
+      <aside className="panel">
+        <h1>Mobile preview</h1>
+        <p className="sub">Each page rendered inside a real device viewport so you can see the responsive layout.</p>
+        {Object.entries(groups).map(([g, items]) => (
+          <div key={g}>
+            <div className="group-h">{g}</div>
+            {items.map(p => (
+              <button key={p.path}
+                className={'opt' + (page.path === p.path ? ' active' : '')}
+                onClick={() => setPage(p)}>
+                {p.label}
+                <small>{p.desc}</small>
+              </button>
+            ))}
+          </div>
+        ))}
+      </aside>
+
+      <div className="device-area">
+        <div className="device-bg"></div>
+        <div className="controls">
+          {DEVICES.map(d => (
+            <button key={d.label}
+              className={'ctrl' + (device.label === d.label ? ' active' : '')}
+              onClick={() => setDevice(d)}>{d.label}</button>
+          ))}
+          <button className={'ctrl' + (dark ? ' active' : '')} onClick={() => setDark(!dark)}>{dark ? '☾ Dark' : '☀ Light'}</button>
+          <button className="ctrl" onClick={() => setReloadKey(k => k+1)} title="Reload">↻</button>
+        </div>
+
+        <div className="device-wrap">
+          <IOSDevice width={device.w} height={device.h} dark={dark}>
+            <iframe
+              key={page.path + '|' + device.label + '|' + dark + '|' + reloadKey}
+              src={page.path + (dark ? '?theme=dark' : '?theme=light')}
+              style={{ width: '100%', height: '100%', border: 0, display: 'block', background: dark ? '#0f0f12' : '#fff' }}
+              onLoad={(e) => {
+                // Apply theme via inner document since pages read localStorage
+                try {
+                  const d = e.target.contentDocument;
+                  if (d && d.documentElement) d.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+                } catch (_) {}
+              }}
+            />
+          </IOSDevice>
+        </div>
+
+        <div className="device-meta">
+          <b>{device.label}</b> &middot; {device.w}×{device.h} &middot; {page.label}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

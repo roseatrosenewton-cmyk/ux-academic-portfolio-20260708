@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog Design Work — Rose Newton</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  .analog-hero {
+    background: var(--card-tint-cream);
+    padding: 96px 40px 64px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .analog-hero-inner { max-width: 1080px; margin: 0 auto; }
+  .analog-hero h1 {
+    font-size: 72px; font-weight: 600; line-height: 1.02; letter-spacing: -2px;
+    margin: 16px 0 24px; color: var(--ink);
+  }
+  .analog-hero p { font-size: 18px; color: var(--charcoal); line-height: 1.55; max-width: 620px; margin: 0; }
+
+  .analog-grid {
+    max-width: 1120px; margin: 0 auto; padding: 80px 40px 120px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  }
+  .analog-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex; flex-direction: column;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .analog-card,
+  .analog-card:hover { text-decoration: none; }
+  .analog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .analog-card[aria-disabled="true"] { opacity: 0.85; cursor: default; }
+  .analog-card[aria-disabled="true"]:hover { transform: none; box-shadow: var(--shadow-1); }
+
+  .analog-card-art {
+    aspect-ratio: 4/3;
+    display: grid; place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .analog-card-art.letterpress { background: var(--card-tint-rose); }
+  .analog-card-art.letterpress.has-photo { background: #1a1a1a; padding: 0; }
+  .analog-card-art.letterpress.has-photo > img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .analog-card-art.textiles { background: var(--card-tint-mint); }
+  .analog-card-art.textiles.has-photo { background: #0c0c0c; padding: 0; }
+  .analog-card-art.textiles.has-photo > img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    object-position: 50% 92%;
+    transform: scale(1.85);
+    transform-origin: 50% 92%;
+  }
+  .analog-card-art.paper { background: var(--card-tint-yellow); }
+  .analog-card-art.paper.has-photo { background: #0c0c0c; padding: 0; }
+  .analog-card-art.paper.has-photo > img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    object-position: 45% 55%;
+    transform: scale(1.55);
+    transform-origin: 45% 55%;
+  }
+
+  .analog-card-body { padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+  .analog-card-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--steel);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .analog-card-eyebrow .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--steel); }
+  [data-theme="dark"] .analog-card-eyebrow { color: #c9c4ba; }
+  [data-theme="dark"] .analog-card-eyebrow .dot { background: #c9c4ba; }
+  [data-theme="dark"] .analog-hero .eyebrow { color: #ff9ed1 !important; }
+  .analog-card h3 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.15; }
+  .analog-card p { margin: 0; color: var(--charcoal); font-size: 15px; line-height: 1.55; }
+  .analog-card-foot {
+    margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--slate);
+  }
+  .analog-card-foot .arrow { font-size: 18px; color: var(--ink); }
+  .analog-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .analog-status.live { background: var(--card-tint-mint); color: #0f5d2c; }
+  .analog-status.soon { background: var(--card-tint-yellow); color: var(--brand-brown); }
+  [data-theme="dark"] .analog-status.live { background: rgba(26, 174, 57, 0.18); color: #7fd99a; }
+  [data-theme="dark"] .analog-status.soon { background: rgba(245, 215, 94, 0.16); color: var(--brand-yellow); }
+
+  /* Letterpress mini poster */
+  .lp-mini {
+    background: #f1ece2; width: 70%; aspect-ratio: 3/4;
+    padding: 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; box-shadow: var(--shadow-1); border-radius: 2px;
+    font-family: 'Times New Roman', Georgia, serif;
+  }
+  .lp-mini .tiny { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--charcoal); }
+  .lp-mini .big { font-size: 38px; font-weight: 700; letter-spacing: 2px; color: var(--brand-pink-deep); margin: 4px 0; line-height: 1; }
+  .lp-mini .mid { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink); }
+  .lp-mini .script { font-style: italic; font-size: 22px; color: var(--brand-purple-800); margin-top: 2px; }
+  .lp-mini .rule { width: 70%; height: 1px; background: var(--ink); margin: 6px 0; }
+  .lp-mini .rule.thick { height: 3px; }
+
+  /* Textiles mini swatch */
+  .tex-mini {
+    width: 70%; aspect-ratio: 1/1; border-radius: 4px;
+    box-shadow: var(--shadow-1);
+    background:
+      repeating-linear-gradient(45deg, rgba(15,93,44,0.15) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(15,93,44,0.12) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.5) 0 6px, transparent 6px 12px),
+      var(--card-tint-mint);
+    position: relative;
+  }
+  .tex-mini::after {
+    content: ''; position: absolute; inset: 12%;
+    border: 2px solid rgba(15,93,44,0.35);
+    border-radius: 2px;
+  }
+
+  /* Paper-fold mini */
+  .paper-mini {
+    width: 70%; aspect-ratio: 1/1;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.14));
+    display: block;
+  }
+
+  @media (max-width: 1024px) {
+    .analog-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .analog-grid { grid-template-columns: 1fr; padding: 56px 24px 96px; }
+    .analog-hero { padding: 72px 24px 48px; }
+    .analog-hero h1 { font-size: 52px; }
+  }
+</style>
+<script>(function(){try{var t=localStorage.getItem('rn-theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="nav-footer.jsx"></script>
+<script type="text/babel">
+
+
+
+
+
+
+
+function App() {
+  return (
+    <div>
+      <Nav active="letterpress" />
+
+      <section className="analog-hero">
+        <div className="analog-hero-inner">
+          <span className="eyebrow" style={{ color: 'var(--brand-pink-deep)' }}>ANALOG PRACTICE · 2000 — PRESENT</span>
+          <h1>Analog design.</h1>
+          <p>Pixels are easy to push around. Lead, thread, and folded paper are not. These practices ask the same thing as good product design — structure first, commit early, improvise inside the constraint.</p>
+        </div>
+      </section>
+
+      <div className="analog-grid">
+
+        <a className="analog-card" href="letterpress.html">
+          <div className="analog-card-art letterpress has-photo">
+            <img src="media/letterpress/fordamnsure_form.jpg" alt="Locked-up wood and metal type forme on a Vandercook press bed" />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Set · Lock · Ink · Press</div>
+            <h3>Letterpress</h3>
+            <p>Hand-set wood and metal type pulled on a Vandercook No. 1 — a practice in friction, tension, and the weight of every decision before the first impression.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status live">View work</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a className="analog-card" href="dimension.html">
+          <div className="analog-card-art paper has-photo">
+            <img src="media/dimension/houston_toad_origami.jpg" alt="Origami toad folded from a Texas road map" />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Score · Fold · Cut · Stack</div>
+            <h3>Paper &amp; dimension</h3>
+            <p>Designing in three dimensions on a flat sheet — small tactile commitments that change what a printed object means and what it asks of the viewer.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status live">View work</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a className="analog-card" href="#" aria-disabled="true" onClick={(e) => e.preventDefault()}>
+          <div className="analog-card-art textiles has-photo">
+            <img src="media/textiles/loom_weaving.jpg" alt="4-shaft floor loom in progress — wooden shuttle with yellow weft on a multicolor warp, woven herringbone cloth in front" />
+          </div>
+          <div className="analog-card-body">
+            <div className="analog-card-eyebrow">Warp · Sley · Treadle · Beat</div>
+            <h3>Textiles</h3>
+            <p>Designing through thread on a 4-shaft floor loom — structure-first work where every decision is locked in before the first pick.</p>
+            <div className="analog-card-foot">
+              <span className="analog-status soon">Coming soon</span>
+              <span className="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+
+      <Footer />
+    </div>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
